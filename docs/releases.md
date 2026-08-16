@@ -14,7 +14,7 @@ someone about to sit in the driver's seat and check.
 
 ---
 
-## 20260816-1820 — `pending`
+## 20260816-1820 — `4ff2653`
 
 **Day-mode roads no longer vanish.** The light palette was built by swapping
 the night colours for pale ones, and two of the road tiers landed close enough
