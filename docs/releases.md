@@ -14,6 +14,18 @@ someone about to sit in the driver's seat and check.
 
 ---
 
+## 20260816-1919 — `pending`
+
+**Settings Watch, in Head Unit Diagnostics.** Two buttons — SNAPSHOT, then
+COMPARE — read every key across Settings.System/Global/Secure twice and show
+only the ones that changed value in between. Built to chase down why System
+mode stayed light after the car's own UI was switched to dark: that mode reads
+Android's own dark-theme flag, which apparently didn't move, so whatever the
+car's toggle actually writes has to be found by watching for it rather than
+guessed at. Snapshot, switch the car's theme from its own menu, Compare — the
+key it names is the one worth wiring System mode to next. Writes to
+`vendor/settings-diff.txt` alongside the other probes.
+
 ## 20260816-1820 — `4ff2653`
 
 **Day-mode roads no longer vanish.** The light palette was built by swapping
