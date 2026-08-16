@@ -245,9 +245,10 @@ object OfflineMapStore {
      * needed remembering in the light one. Substituting the colours keeps a
      * single source and cannot drift.
      *
-     * The ink and the paper trade places rather than simply inverting: roads
-     * become the lightest thing on the map because that is how a paper map
-     * reads, with the land tinted around them.
+     * The ink and the paper trade places rather than simply inverting: the
+     * land turns pale and the roads stay the darker mark on it, the way ink
+     * sits on paper — not the lightest thing on the map, which is what made
+     * them vanish into the earth under direct light.
      */
     private fun recolourForDay(json: String): String {
         var out = json
@@ -260,13 +261,18 @@ object OfflineMapStore {
         "#1a1e25" to "#EFEDE8",  // earth
         "#1e2530" to "#E6EADF",  // landuse
         "#16324a" to "#BFD5E6",  // water
-        "#252b34" to "#E2DFD8",  // buildings
-        "#2b323d" to "#E2DFD8",  // buildings, raised
-        "#333b46" to "#FFFFFF",  // minor roads
-        "#454f5d" to "#FFFFFF",  // medium roads
-        "#5b6675" to "#F8F0E0",  // major roads
-        "#7d8899" to "#F2DCAC",  // highways
-        "#4a5260" to "#C6C2BA",  // boundaries
+        "#252b34" to "#DAD5C9",  // buildings
+        "#2b323d" to "#DAD5C9",  // buildings, raised
+        // Roads were near-white on a near-white earth — legible on a screen
+        // in a dim room, gone under sun glare on the dash. Cool grey against
+        // the warm paper tone carries the contrast a shared brightness alone
+        // could not, and highways trade grey for a saturated amber so they
+        // read at a glance the way they do on every other map.
+        "#333b46" to "#C7CCD3",  // minor roads
+        "#454f5d" to "#AEB6C0",  // medium roads
+        "#5b6675" to "#98A2AF",  // major roads
+        "#7d8899" to "#F3A94E",  // highways
+        "#4a5260" to "#B8B2A5",  // boundaries
         "#9aa4b2" to "#5F5D66",  // road labels
         "#c3cbd6" to "#3A3940",  // place labels
         "#a8b2c0" to "#6B6A72"   // points of interest

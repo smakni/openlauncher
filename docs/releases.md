@@ -14,6 +14,17 @@ someone about to sit in the driver's seat and check.
 
 ---
 
+## 20260816-1820 — `pending`
+
+**Day-mode roads no longer vanish.** The light palette was built by swapping
+the night colours for pale ones, and two of the road tiers landed close enough
+to the earth and background beneath them — a near-white road on a near-white
+land — that they read fine indoors and disappeared under direct sun, which is
+exactly what showed up in a dash photo. Each road tier now steps down in
+brightness from the land around it, in a cooler grey than the warm paper tone
+it sits on, and highways are a saturated amber rather than pale tan — the same
+device used to pick a highway out at a glance on most other maps.
+
 ## 20260816-1339 — `fa1909d`
 
 **Fade everywhere, no sideways slide.** The launcher's own screen changes —
