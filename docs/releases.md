@@ -14,7 +14,7 @@ someone about to sit in the driver's seat and check.
 
 ---
 
-## 20260816-1919 — `pending`
+## 20260816-1922 — `a5dc7e2`
 
 **Settings Watch, in Head Unit Diagnostics.** Two buttons — SNAPSHOT, then
 COMPARE — read every key across Settings.System/Global/Secure twice and show
