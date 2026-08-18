@@ -386,6 +386,12 @@ class CanVehicleReader(private val context: Context) {
             if (v.gearRaw == null) add(ID_GEAR)
             if (v.speedKph == null) add(ID_SPEED)
             if (v.engineRpm == null) add(ID_ENGINE)
+            // Missed before: a warning already lit when the launcher started
+            // never re-sends (see the class comment on why re-registering is
+            // needed at all), so a driver who starts the car already in
+            // reserve would never see it — the one moment the lamp matters
+            // most silently unregistered.
+            if (v.lowFuelWarning == null) add(ID_FUEL_WARNING)
         }
     }
 

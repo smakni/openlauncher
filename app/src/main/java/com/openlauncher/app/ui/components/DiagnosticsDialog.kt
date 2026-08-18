@@ -32,7 +32,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.openlauncher.app.util.SettingsDiffProbe
 
 /**
  * On-screen replacement for tools/headunit-recon.sh.
@@ -56,17 +55,6 @@ fun DiagnosticsDialog(accent: Color, onDismiss: () -> Unit) {
         listOf("compose dp" to "${configuration.screenWidthDp} x ${configuration.screenHeightDp}") + rows
     }
     var exportResult by remember { mutableStateOf<String?>(null) }
-
-    // Finds a vendor settings key by what it does rather than by its name.
-    // SyuProbe sweeps the CAN service, but a toggle inside the car's own
-    // settings screen — dark mode, for one — has no reason to touch the CAN
-    // bus at all, and SYSTEM mode's own signal (Android's dark-theme flag)
-    // has been seen not to move when that toggle is used. One snapshot
-    // before, one after, and whatever key changed value in between is the
-    // vendor's real one.
-    var settingsBefore by remember { mutableStateOf<Map<String, String>?>(null) }
-    var settingsDiff by remember { mutableStateOf<List<Triple<String, String, String>>?>(null) }
-    var diffStatus by remember { mutableStateOf<String?>(null) }
 
     // CreateDocument rather than a fixed path: it needs no storage permission and
     // lets the destination be picked, including a USB stick — which on a head
@@ -94,46 +82,6 @@ fun DiagnosticsDialog(accent: Color, onDismiss: () -> Unit) {
                     Text(it, color = accent, fontSize = 10.sp, fontFamily = FontFamily.Monospace)
                     Spacer(Modifier.height(4.dp))
                 }
-
-                Text("SETTINGS WATCH", fontSize = 10.sp, letterSpacing = 1.5.sp, color = accent)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = {
-                        settingsBefore = SettingsDiffProbe.snapshot(context)
-                        settingsDiff = null
-                        diffStatus = "snapshot taken (${settingsBefore?.size ?: 0} keys) — " +
-                            "now do the thing in the car's own UI"
-                    }) { Text("SNAPSHOT", color = accent, fontSize = 10.sp) }
-
-                    TextButton(
-                        enabled = settingsBefore != null,
-                        onClick = {
-                            val before = settingsBefore ?: return@TextButton
-                            val after = SettingsDiffProbe.snapshot(context)
-                            val changes = SettingsDiffProbe.diff(before, after)
-                            settingsDiff = changes
-                            diffStatus = SettingsDiffProbe.writeReport(context, changes)
-                        }
-                    ) { Text("COMPARE", color = accent, fontSize = 10.sp) }
-                }
-                diffStatus?.let {
-                    Text(it, color = accent, fontSize = 9.sp, fontFamily = FontFamily.Monospace)
-                }
-                settingsDiff?.let { changes ->
-                    if (changes.isEmpty()) {
-                        Text(
-                            "no key changed — the toggle likely isn't in Settings.{System,Global,Secure}",
-                            fontSize = 9.sp,
-                            fontFamily = FontFamily.Monospace,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
-                        )
-                    } else {
-                        changes.forEach { (key, before, after) ->
-                            DiagRow(key, "before=$before\nafter=$after", accent)
-                        }
-                    }
-                }
-                Spacer(Modifier.height(4.dp))
-
                 allRows.forEach { (label, value) -> DiagRow(label, value, accent) }
             }
         },
@@ -438,6 +386,28 @@ private fun collectDiagnostics(context: Context): List<Pair<String, String>> = b
             "${controller.packageName}\n  t=${title.take(22)}\n  a=${artist.take(22)}\n  st=$state"
         }
     }.getOrElse { "needs notification access" })
+
+    // Written continuously by SettingsWatcher from the moment the launcher
+    // starts, with nothing asked of the driver: whatever settings-provider
+    // key changes while the car is in use lands here with a clock time
+    // against it. Tailed rather than dumped whole — the point is the handful
+    // of lines around whenever something was toggled, not the full history.
+    add("settings watch (tail)" to runCatching {
+        val file = java.io.File(context.getExternalFilesDir(null), "vendor/settings-watch.log")
+        if (!file.isFile) "not written yet" else file.readLines().takeLast(40).let {
+            if (it.isEmpty()) "running, nothing changed yet" else it.joinToString("\n")
+        }
+    }.getOrElse { "not readable" })
+
+    // Same idea, CAN side: every id on every module VehicleBusWatcher has
+    // seen change since the launcher started, not just the eight
+    // CanVehicleReader knows the meaning of.
+    add("canbus watch (tail)" to runCatching {
+        val file = java.io.File(context.getExternalFilesDir(null), "vendor/canbus-watch.log")
+        if (!file.isFile) "not written yet" else file.readLines().takeLast(60).let {
+            if (it.isEmpty()) "running, nothing changed yet" else it.joinToString("\n")
+        }
+    }.getOrElse { "not readable" })
 
     add("home app" to runCatching {
         val intent = android.content.Intent(android.content.Intent.ACTION_MAIN)

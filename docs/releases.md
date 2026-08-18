@@ -14,6 +14,36 @@ someone about to sit in the driver's seat and check.
 
 ---
 
+## 20260818-2342 — `pending`
+
+**Two background watchers now run for the whole life of the launcher, with
+nothing to press.** SNAPSHOT/COMPARE asked for two taps timed around the one
+moment that mattered, which is more than anyone wants to manage from the
+driver's seat — it's gone from the diagnostics dialog. In its place:
+
+- **Settings Watch** polls Settings.System/Global/Secure every three seconds
+  and writes down anything that changes, clock time against it —
+  `vendor/settings-watch.log`. Built for the car's own dark-mode toggle,
+  which System mode still doesn't see.
+- **CAN Bus Watch** does the same for every id on all eighteen toolkit
+  modules, not just the eight the launcher already knows the meaning of —
+  `vendor/canbus-watch.log`. Built after the reserve lamp on the dash lit
+  with the widget staying dark: id 163 is the decoder's declared low-fuel
+  warning and the launcher already listens for it, so either this car
+  doesn't send it the way id 106 (fuel level) never does either, or
+  whatever does raise it lives somewhere this hadn't looked yet. This is
+  how to find out without staring at a screen while it happens.
+
+Both just need to be running — drive normally, do the thing whenever it's
+convenient, and the log has a line for it afterwards. The last lines of each
+also show up in the regular Head Unit Diagnostics export, so a single COPY or
+EXPORT carries everything.
+
+**The reserve lamp itself got one fix in the meantime:** if it was already lit
+when the launcher started, the launcher never asked again — a warning already
+active is exactly the moment it matters most. It's retried now like every
+other signal that hasn't answered yet.
+
 ## 20260816-1922 — `a5dc7e2`
 
 **Settings Watch, in Head Unit Diagnostics.** Two buttons — SNAPSHOT, then

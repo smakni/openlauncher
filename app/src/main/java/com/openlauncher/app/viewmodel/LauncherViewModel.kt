@@ -60,6 +60,19 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val locationMgr  = LocationCompassManager(application)
     private val obdMgr       = ObdManager(application)
 
+    // Runs for the life of the launcher with nothing asked of the driver:
+    // see the init block. Vendor toggles that write to the settings provider
+    // rather than the CAN bus — dark mode, among others still unidentified —
+    // show up in vendor/settings-watch.log whenever they're used, timestamped
+    // against the moment they were.
+    private val settingsWatcher = com.openlauncher.app.util.SettingsWatcher(application)
+
+    // Its CAN-side counterpart: every id on every module, not just the eight
+    // CanVehicleReader knows the meaning of. A warning lamp that lights with
+    // nobody watching the diagnostics screen — reserve, among others — leaves
+    // a line in vendor/canbus-watch.log the same way.
+    private val vehicleBusWatcher = com.openlauncher.app.util.VehicleBusWatcher(application)
+
     // ── Offline map ───────────────────────────────────────────────────────────
     // Lazy: building this eagerly touched MapLibre before it was initialised
     // and crashed the launcher at startup.
@@ -836,6 +849,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         // to gate it behind.
         runCatching { canReader.start() }
         rememberAmbientTemperature()
+        settingsWatcher.start(viewModelScope)
+        runCatching { vehicleBusWatcher.start() }
 
         loadInstalledApps()
         refreshConnectivity()

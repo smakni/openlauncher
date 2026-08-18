@@ -19,6 +19,27 @@ package com.openlauncher.app.util
  */
 object VendorIds {
 
+    /**
+     * Every module the toolkit exposes, by number.
+     *
+     * Confirmed against an independent implementation of this same interface
+     * (github.com/AxesOfEvil/FYTCanbusMonitor, reverse-engineered against a
+     * different FYT-family unit) rather than inferred from which numbers
+     * happened to answer here. Sixteen was swept before on the strength of
+     * four confirmed interfaces and a round number; eighteen modules actually
+     * exist, and the two missed — EMITTER and GSENSOR — are exactly the kind
+     * of place a signal nobody was looking for would sit unnoticed.
+     */
+    val MODULE_NAMES: Map<Int, String> = mapOf(
+        0 to "MAIN", 1 to "RADIO", 2 to "BT", 3 to "DVD", 4 to "SOUND",
+        5 to "IPOD", 6 to "TV", 7 to "CANBUS", 8 to "TPMS", 9 to "DVR",
+        10 to "STEER", 11 to "CUSTOMER", 12 to "OBD", 13 to "TEST",
+        14 to "CAN_UP", 15 to "AMP", 16 to "EMITTER", 17 to "GSENSOR"
+    )
+
+    /** One past the highest known module number, for sweeps that want them all. */
+    const val MODULE_COUNT = 18
+
     /** The toolkit module these belong to. */
     const val CANBUS_MODULE = 7
 
