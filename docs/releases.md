@@ -14,7 +14,7 @@ someone about to sit in the driver's seat and check.
 
 ---
 
-## 20260820-2146 — `pending`
+## 20260820-2146 — `d19ac11`
 
 **The watchers made everything they were meant to fix worse.** Three
 regressions from the same build, all found by actually driving with it:
