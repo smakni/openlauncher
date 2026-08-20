@@ -37,13 +37,32 @@ class VehicleBusWatcher(private val context: Context) {
 
     /** Last rendered value per (module, id), so only genuine changes are written. */
     private val last = HashMap<Pair<Int, Int>, String>()
+    /**
+     * When each (module, id) last wrote a line, so one relentless id cannot
+     * fill the whole retained log by itself.
+     *
+     * Not every id that "changes" is saying something new: the raw relay id
+     * and a few counters carry a checksum or tick that moves on nearly every
+     * message, so the value-only check above never treats two of them as the
+     * same. Left alone, those alone can push out thousands of lines a
+     * minute, and a trim keeps only what is most recent — so an hour of
+     * driving with nothing else wrong could still surface as the last ninety
+     * seconds by the time anyone reads it back.
+     */
+    private val lastWrite = HashMap<Pair<Int, Int>, Long>()
     private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.US)
     private var linesSinceTrim = 0
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
             toolkit = IRemoteToolkit.Stub.asInterface(binder)
-            sweep()
+            // onServiceConnected runs on the main thread, and sweep() is
+            // several thousand synchronous register() calls — one per id on
+            // every module. Run on the UI thread, that is the launcher
+            // hanging on launch for however long that many binder round
+            // trips takes; a background thread costs nothing since nothing
+            // here depends on the result being ready by any particular time.
+            Thread(::sweep, "vehicle-bus-sweep").start()
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
@@ -99,6 +118,14 @@ class VehicleBusWatcher(private val context: Context) {
             val key = module to id
             if (last[key] == rendered) return
             last[key] = rendered
+
+            // A real but unhelpful change still gets throttled: the id keeps
+            // whatever it just became, so the next line for it — whenever it
+            // comes — reflects the current state rather than a stale one.
+            val now = System.currentTimeMillis()
+            if (now - (lastWrite[key] ?: 0L) < WRITE_INTERVAL_MS) return
+            lastWrite[key] = now
+
             append(module, id, rendered)
         }
     }
@@ -129,8 +156,10 @@ class VehicleBusWatcher(private val context: Context) {
         const val COMMON_ID_FIRST = 1000
         const val COMMON_ID_LAST = 1099
 
-        const val MAX_BYTES = 1_000_000L
-        const val MAX_LINES = 8000
+        const val MAX_BYTES = 6_000_000L
+        const val MAX_LINES = 50_000
         const val TRIM_EVERY = 100
+        /** How rarely the same id can write, even while genuinely changing. */
+        const val WRITE_INTERVAL_MS = 3_000L
     }
 }

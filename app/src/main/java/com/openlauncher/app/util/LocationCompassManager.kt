@@ -10,8 +10,15 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -69,6 +76,10 @@ class LocationCompassManager(context: Context) {
 
     /** When the last satellite fix arrived, used to keep network fixes from displacing it. */
     private var lastGpsFixMs = 0L
+    /** When any fix last arrived, used to notice the signal has gone rather than just paused. */
+    private var lastFixMs = 0L
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var staleWatchJob: Job? = null
 
     private val locationListener = object : LocationListener {
         override fun onLocationChanged(loc: Location) {
@@ -82,6 +93,7 @@ class LocationCompassManager(context: Context) {
                 return
             }
 
+            lastFixMs = System.currentTimeMillis()
             _location.value = LocationData(
                 latitude  = loc.latitude,
                 longitude = loc.longitude,
@@ -176,6 +188,22 @@ class LocationCompassManager(context: Context) {
                 }
             }
         } catch (_: Exception) {}
+
+        lastFixMs = System.currentTimeMillis()
+        staleWatchJob?.cancel()
+        staleWatchJob = scope.launch {
+            while (isActive) {
+                delay(STALE_CHECK_INTERVAL_MS)
+                val silentFor = System.currentTimeMillis() - lastFixMs
+                // Checked rather than set unconditionally: assigning null every
+                // tick would mean every widget reading this flow redraws once a
+                // fix returns even though nothing changed, for as long as the
+                // signal stays lost.
+                if (silentFor > STALE_TIMEOUT_MS && _location.value != null) {
+                    _location.value = null
+                }
+            }
+        }
     }
 
     /**
@@ -226,6 +254,8 @@ class LocationCompassManager(context: Context) {
     fun stop() {
         sensorManager.unregisterListener(sensorListener)
         locationManager.removeUpdates(locationListener)
+        staleWatchJob?.cancel()
+        staleWatchJob = null
         lastLocationForBearing = null
         lastGpsFixMs = 0L
     }
@@ -246,5 +276,16 @@ class LocationCompassManager(context: Context) {
 
         /** Filter weight for GPS headings, which arrive per second rather than per frame. */
         const val GPS_BEARING_ALPHA = 0.45f
+
+        /** How often the age of the last fix is checked. */
+        const val STALE_CHECK_INTERVAL_MS = 3_000L
+        /**
+         * How long without a fix before the signal counts as lost rather than
+         * merely between updates. GPS fixes normally arrive close to once a
+         * second; comfortably longer than a single missed one, short enough
+         * that going into a tunnel shows up before the driver has to wonder
+         * why the map stopped moving.
+         */
+        const val STALE_TIMEOUT_MS = 15_000L
     }
 }

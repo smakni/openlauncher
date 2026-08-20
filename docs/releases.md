@@ -14,6 +14,38 @@ someone about to sit in the driver's seat and check.
 
 ---
 
+## 20260820-2146 — `pending`
+
+**The watchers made everything they were meant to fix worse.** Three
+regressions from the same build, all found by actually driving with it:
+
+- **The retained log was minutes, not hours.** Values only get logged on
+  change, but a few ids — the raw relay id chief among them — carry a
+  checksum or counter that moves on nearly every message, so the
+  value-only check never treated two of them as the same. They alone could
+  fill the 8000-line cap in under two minutes, and a trim keeps only what
+  is newest — so after driving for a while, the log covered the last
+  ninety seconds and nothing before it. Each id is now limited to one line
+  every three seconds regardless of how often it genuinely changes, and
+  the cap has room for far more of them anyway: 50,000 lines, 6MB.
+- **The launcher hung on launch.** Sweeping all eighteen modules is
+  something over four thousand synchronous register() calls, and the
+  callback that starts it fires on the main thread — so the screen did not
+  come up until every one of them had finished. It now runs on its own
+  thread; nothing depends on the sweep finishing by any particular time.
+- **A lost GPS fix looked like a live one.** The compass never cleared the
+  last position once it had one, so going into a tunnel or a car park held
+  the map on the last known point instead of showing the loss. It now
+  clears itself after fifteen seconds without a fix.
+
+**The reserve lamp stays open.** `id163` answered directly rather than
+sitting unasked — the earlier retry fix worked — and its answer was zero
+throughout a capture window. Whether that means it does not fire yet or
+this car simply never fills it, the way `id106` never fills the fuel
+level, can only be settled by checking `vendor/canbus-watch.log` at the
+exact clock time the dash lamp is next seen lit, for whichever id actually
+moved right then — not necessarily 163.
+
 ## 20260818-2343 — `1346175`
 
 **Two background watchers now run for the whole life of the launcher, with
