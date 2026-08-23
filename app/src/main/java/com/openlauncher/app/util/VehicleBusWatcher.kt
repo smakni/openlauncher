@@ -33,7 +33,8 @@ import java.util.Locale
 class VehicleBusWatcher(private val context: Context) {
 
     private var toolkit: IRemoteToolkit? = null
-    private val callbacks = mutableListOf<Pair<IRemoteModule, IModuleCallback>>()
+    /** Held with the module and id they were registered under — both are needed to unregister. */
+    private val callbacks = mutableListOf<Triple<IRemoteModule, Int, IModuleCallback>>()
 
     /** Last rendered value per (module, id), so only genuine changes are written. */
     private val last = HashMap<Pair<Int, Int>, String>()
@@ -52,6 +53,7 @@ class VehicleBusWatcher(private val context: Context) {
     private val lastWrite = HashMap<Pair<Int, Int>, Long>()
     private val timeFormat = SimpleDateFormat("HH:mm:ss", Locale.US)
     private var linesSinceTrim = 0
+    @Volatile private var bound = false
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
@@ -70,9 +72,34 @@ class VehicleBusWatcher(private val context: Context) {
         }
     }
 
+    /** Idempotent: the launcher process can call this more than once. */
     fun start() {
+        if (bound) return
         val intent = Intent(TOOLKIT_ACTION).apply { setPackage(TOOLKIT_PACKAGE) }
-        runCatching { context.bindService(intent, connection, Context.BIND_AUTO_CREATE) }
+        val ok = runCatching { context.bindService(intent, connection, Context.BIND_AUTO_CREATE) }
+            .getOrDefault(false)
+        bound = ok
+    }
+
+    /**
+     * Idempotent, and safe to call whether or not [start] ever ran.
+     *
+     * Unregistering every callback rather than just unbinding: the service is
+     * shared with CanVehicleReader's own binding, and an unregister sent
+     * against a dead binder is a no-op, so there is nothing to lose by trying
+     * even after the connection is already gone.
+     */
+    fun stop() {
+        if (!bound) return
+        bound = false
+        synchronized(this) {
+            callbacks.forEach { (remote, id, callback) ->
+                runCatching { remote.unregister(callback, id) }
+            }
+            callbacks.clear()
+        }
+        runCatching { context.unbindService(connection) }
+        toolkit = null
     }
 
     private fun sweep() {
@@ -98,7 +125,7 @@ class VehicleBusWatcher(private val context: Context) {
                     }
                 }
                 runCatching { remote.register(callback, id, 1) }
-                    .onSuccess { callbacks += remote to callback }
+                    .onSuccess { synchronized(this) { callbacks += Triple(remote, id, callback) } }
             }
         }
     }

@@ -40,6 +40,8 @@ fun SpeedometerWidget(
     canSpeedKph: Int? = null,
     rpm: Int? = null,
     showTacho: Boolean = false,
+    /** Gear letter (P/R/N/S/D), pre-gated by the setting — null shows nothing. */
+    gear: String? = null,
     modifier: Modifier = Modifier
 ) {
     val maxSpeed     = if (isMetric) 200f else 124f
@@ -227,6 +229,24 @@ fun SpeedometerWidget(
                     )
                 }
             }
+        }
+
+        // Bottom-left regardless of dial mode, so it reads the same whether
+        // the widget is showing the analogue dial or the digital-only face.
+        // Reverse gets the same red as the rev-counter's warning band — the
+        // one gear worth a driver's attention rather than just an answer to
+        // "what am I in".
+        if (gear != null) {
+            Text(
+                text          = gear,
+                color         = if (gear == "R") Color(0xFFD05050) else contentColor,
+                fontSize      = 16.sp,
+                fontWeight    = androidx.compose.ui.text.font.FontWeight.Bold,
+                letterSpacing = 1.sp,
+                modifier      = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 10.dp, bottom = 8.dp)
+            )
         }
     }
 }

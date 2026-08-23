@@ -123,6 +123,10 @@ data class AppSettings(
     // own: both answer "how hard is the car working", and split across two
     // widgets they have to be read together anyway.
     val speedometerShowTacho: Boolean = false,
+    // The gear letter (P/R/N/S/D), decoded from the raw selector position —
+    // see VendorIds.gearLabel. Off by default: not every car sends a mapping
+    // this app has confirmed, and a wrong letter is worse than none.
+    val speedometerShowGear: Boolean = false,
     val gradientDirection: GradientDirection = GradientDirection.DIAGONAL,
     val useCustomBackgroundColor: Boolean = false,
     // OBD-II adapter. The MAC identifies the dongle; the name is kept alongside it
@@ -168,7 +172,15 @@ data class AppSettings(
     // How close the map sits when it is following the car. The tiles stop at
     // fifteen, so past that is the same geometry drawn larger — closer is a
     // preference about how much road to see ahead, not about detail.
-    val mapDefaultZoom: Int = 18
+    val mapDefaultZoom: Int = 18,
+    // SettingsWatcher and VehicleBusWatcher: unattended loggers that write
+    // every settings-provider change and every CAN id that moves to
+    // vendor/settings-watch.log and vendor/canbus-watch.log for as long as
+    // the launcher runs. Off by default — they exist to answer a specific
+    // reverse-engineering question, not to run on every drive, and each one
+    // is a permanent binder subscription or content-provider poll that costs
+    // battery and flash writes for no benefit once the question is answered.
+    val backgroundWatchersEnabled: Boolean = false
 )
 
 fun defaultShortcuts() = listOf(

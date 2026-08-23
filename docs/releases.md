@@ -14,6 +14,47 @@ someone about to sit in the driver's seat and check.
 
 ---
 
+## 20260822-1757 — `pending`
+
+**Four changes from one drive: a Bluetooth suspect fixed, a gear letter
+found, and two pieces of clutter dropped.**
+
+- **Background watchers are opt-in now, off by default.** Neither
+  SettingsWatcher nor VehicleBusWatcher had a stop() — every reconnect of
+  the com.syu.ms toolkit service re-ran VehicleBusWatcher's ~4700
+  register() calls on top of whatever was still registered from before,
+  including 256 of them on the vendor's own BT module, for as long as the
+  session ran. The prime suspect for a Bluetooth drop reported on the
+  previous build, surfaced as "no suitable protocol option" in Chinese.
+  Both watchers now start and stop properly, and a switch in Settings →
+  Diagnostics (default off) controls them instead of the previous build's
+  unconditional start.
+
+- **The gear-lever mapping is decoded.** vendor/canbus-watch.log caught
+  the raw selector value (id 131) parked at 0 for eight straight minutes,
+  with brief transients through 1 and 2 on the way back out to 4 — the
+  signature of a rotary P-R-N-D dial sweeping through its own detents
+  mid-turn. VendorIds.gearLabel now maps 0/1/2/3/4 to P/R/N/S/D. The
+  speedometer widget shows the letter bottom-left, R in red, behind its
+  own switch in the widget's long-press menu (off by default).
+
+- **Diagnostics dropped three tools that finished their job.** Dump
+  Vendor Data IDs, Dump CAN Database and Dump Vendor Interfaces existed to
+  reverse-engineer the vendor's id table and AIDL interface; both are
+  fixed knowledge now, in VendorIds.kt, the checked-in AIDL and
+  docs/vehicle-data.md's Sources section. Removed along with the four
+  utility classes only they called.
+
+- **Settings sliders stopped stealing scrolls.** A Slider claims a touch
+  the instant it lands inside its bounds, whichever way the drag turns
+  out to go — so scrolling the settings list past one dragged its value
+  instead. Wallpaper Dim, Text Scale, UI Scale and Compass Heading Offset
+  now start locked, with a small switch next to each to unlock it.
+
+Test this one for the Bluetooth drop specifically: drive with the
+watchers left off and see whether it still happens. If it doesn't, the
+watcher accumulation was the cause; if it does, look elsewhere.
+
 ## 20260820-2146 — `d19ac11`
 
 **The watchers made everything they were meant to fix worse.** Three

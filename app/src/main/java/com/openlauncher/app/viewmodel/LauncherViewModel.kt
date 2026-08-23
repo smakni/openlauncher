@@ -166,6 +166,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 fuelLitresCan = can.fuelRaw
                     ?.let { com.openlauncher.app.util.VendorIds.fuelLitres(it) },
                 lowFuelWarning = can.lowFuelWarning,
+                gear = can.gearRaw?.let { com.openlauncher.app.util.VendorIds.gearLabel(it) },
                 canConnected = can.connected,
                 tempSensorPresent = can.tempSensorPresent
             )
@@ -836,6 +837,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     override fun onCleared() {
         runCatching { canReader.stop() }
+        settingsWatcher.stop()
+        vehicleBusWatcher.stop()
         super.onCleared()
         locationMgr.stop()
         obdMgr.stop()
@@ -849,8 +852,25 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         // to gate it behind.
         runCatching { canReader.start() }
         rememberAmbientTemperature()
-        settingsWatcher.start(viewModelScope)
-        runCatching { vehicleBusWatcher.start() }
+
+        // Both watchers are gated behind a setting, off by default — see
+        // AppSettings.backgroundWatchersEnabled. Followed as a flow rather
+        // than read once, so flipping the switch in Settings takes effect
+        // immediately instead of needing a restart.
+        viewModelScope.launch {
+            settingsRepo.settingsFlow
+                .map { it.backgroundWatchersEnabled }
+                .distinctUntilChanged()
+                .collect { enabled ->
+                    if (enabled) {
+                        settingsWatcher.start(viewModelScope)
+                        runCatching { vehicleBusWatcher.start() }
+                    } else {
+                        settingsWatcher.stop()
+                        vehicleBusWatcher.stop()
+                    }
+                }
+        }
 
         loadInstalledApps()
         refreshConnectivity()

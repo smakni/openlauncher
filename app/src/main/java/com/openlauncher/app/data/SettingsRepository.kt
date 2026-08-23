@@ -82,6 +82,8 @@ class SettingsRepository(private val context: Context) {
         val LAST_AMBIENT_TEMP_AT  = longPreferencesKey("last_ambient_temp_at")
         val MAP_DEFAULT_ZOOM      = intPreferencesKey("map_default_zoom")
         val SPEEDOMETER_SHOW_TACHO = booleanPreferencesKey("speedometer_show_tacho")
+        val SPEEDOMETER_SHOW_GEAR = booleanPreferencesKey("speedometer_show_gear")
+        val BACKGROUND_WATCHERS_ENABLED = booleanPreferencesKey("background_watchers_enabled")
     }
 
     val settingsFlow: Flow<AppSettings> = context.dataStore.data
@@ -185,7 +187,11 @@ class SettingsRepository(private val context: Context) {
                     ?: defaults.lastAmbientTempAtMs,
                 mapDefaultZoom   = prefs[Keys.MAP_DEFAULT_ZOOM] ?: defaults.mapDefaultZoom,
                 speedometerShowTacho = prefs[Keys.SPEEDOMETER_SHOW_TACHO]
-                    ?: defaults.speedometerShowTacho
+                    ?: defaults.speedometerShowTacho,
+                speedometerShowGear = prefs[Keys.SPEEDOMETER_SHOW_GEAR]
+                    ?: defaults.speedometerShowGear,
+                backgroundWatchersEnabled = prefs[Keys.BACKGROUND_WATCHERS_ENABLED]
+                    ?: defaults.backgroundWatchersEnabled
             )
     }
 
@@ -264,6 +270,8 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.LAST_AMBIENT_TEMP_AT] = s.lastAmbientTempAtMs
             prefs[Keys.MAP_DEFAULT_ZOOM]    = s.mapDefaultZoom
             prefs[Keys.SPEEDOMETER_SHOW_TACHO] = s.speedometerShowTacho
+            prefs[Keys.SPEEDOMETER_SHOW_GEAR] = s.speedometerShowGear
+            prefs[Keys.BACKGROUND_WATCHERS_ENABLED] = s.backgroundWatchersEnabled
     }
 
     suspend fun resetToDefaults() {

@@ -75,7 +75,6 @@ fun SettingsScreen(
     // Listed from disk rather than from settings: the archive is a file, and a
     // stored name would go stale the moment one is deleted outside the app.
     var offlineMaps by remember { mutableStateOf(OfflineMapStore.installedArchives(context)) }
-    var vendorExport by remember { mutableStateOf<String?>(null) }
     var syuProbe by remember { mutableStateOf<com.openlauncher.app.util.SyuProbe?>(null) }
     var syuProbeStatus by remember { mutableStateOf<String?>(null) }
     // Explicit, rather than inferred from the status text: the previous version
@@ -83,10 +82,8 @@ fun SettingsScreen(
     // with a message that did not, so the save branch was unreachable.
     var syuProbeRunning by remember { mutableStateOf(false) }
     var showSyuLive by remember { mutableStateOf(false) }
-    var canDbResult by remember { mutableStateOf<String?>(null) }
     var micResult by remember { mutableStateOf<String?>(null) }
     var tileTestResult by remember { mutableStateOf<String?>(null) }
-    var canIdResult by remember { mutableStateOf<String?>(null) }
     // Read once on entry: the file is written by the handler of a process that
     // is on its way out, so it cannot change while this screen is open.
     var lastCrash by remember {
@@ -752,18 +749,15 @@ fun SettingsScreen(
             )
             if (settings.wallpaperUri.isNotEmpty()) {
                 Column {
-                    SettingsRow(
-                        label    = "Wallpaper Dim",
-                        sublabel = "${"%.0f".format(settings.wallpaperDim * 100)}%",
-                        icon     = Icons.Default.BrightnessLow
-                    ) {}
-                    Slider(
+                    EditableSlider(
+                        label         = "Wallpaper Dim",
+                        sublabel      = "${"%.0f".format(settings.wallpaperDim * 100)}%",
+                        icon          = Icons.Default.BrightnessLow,
+                        accent        = accent,
                         value         = settings.wallpaperDim,
                         onValueChange = { onUpdate { copy(wallpaperDim = it) } },
                         valueRange    = 0f..0.95f,
-                        steps         = 18,
-                        colors        = sliderColors(accent),
-                        modifier      = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                        steps         = 18
                     )
                     Spacer(Modifier.height(4.dp))
                     TextButton(
@@ -806,43 +800,33 @@ fun SettingsScreen(
 
             SettingsDivider()
 
-            Column {
-                SettingsRow(
-                    label    = "Text Scale",
-                    sublabel = "${"%.0f".format(settings.textScale * 100)}%",
-                    icon     = Icons.Default.TextFields
-                ) {}
-                // Upper bound reaches 200%: head units commonly report densityDpi
-                // 160 on panels that are physically nearer 200 PPI, which renders
-                // everything about a quarter smaller than intended before the
-                // viewing distance in a car is even accounted for.
-                Slider(
-                    value         = settings.textScale,
-                    onValueChange = { onUpdate { copy(textScale = it) } },
-                    valueRange    = 0.8f..2.0f,
-                    steps         = 11,
-                    colors        = sliderColors(accent),
-                    modifier      = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-                )
-            }
+            // Upper bound reaches 200%: head units commonly report densityDpi
+            // 160 on panels that are physically nearer 200 PPI, which renders
+            // everything about a quarter smaller than intended before the
+            // viewing distance in a car is even accounted for.
+            EditableSlider(
+                label         = "Text Scale",
+                sublabel      = "${"%.0f".format(settings.textScale * 100)}%",
+                icon          = Icons.Default.TextFields,
+                accent        = accent,
+                value         = settings.textScale,
+                onValueChange = { onUpdate { copy(textScale = it) } },
+                valueRange    = 0.8f..2.0f,
+                steps         = 11
+            )
 
             SettingsDivider()
 
-            Column {
-                SettingsRow(
-                    label    = "UI Scale",
-                    sublabel = "${"%.0f".format(settings.uiScale * 100)}%  — scales all elements",
-                    icon     = Icons.Default.ZoomIn
-                ) {}
-                Slider(
-                    value         = settings.uiScale,
-                    onValueChange = { onUpdate { copy(uiScale = it) } },
-                    valueRange    = 0.7f..2.5f,
-                    steps         = 17,
-                    colors        = sliderColors(accent),
-                    modifier      = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-                )
-            }
+            EditableSlider(
+                label         = "UI Scale",
+                sublabel      = "${"%.0f".format(settings.uiScale * 100)}%  — scales all elements",
+                icon          = Icons.Default.ZoomIn,
+                accent        = accent,
+                value         = settings.uiScale,
+                onValueChange = { onUpdate { copy(uiScale = it) } },
+                valueRange    = 0.7f..2.5f,
+                steps         = 17
+            )
         }
 
         // ── GPS & Calibration ───────────────────────────────────────────────
@@ -915,18 +899,15 @@ fun SettingsScreen(
 
             // 4. Manual Compass Heading Offset Slider
             Column(modifier = Modifier.padding(bottom = 8.dp)) {
-                SettingsRow(
-                    label    = "Compass Heading Offset",
-                    sublabel = "Manual Alignment: ${if (settings.compassOffset >= 0) "+" else ""}${settings.compassOffset.toInt()}°  — aligns compass with vehicle front",
-                    icon     = Icons.Default.Explore
-                ) {}
-                Slider(
+                EditableSlider(
+                    label         = "Compass Heading Offset",
+                    sublabel      = "Manual Alignment: ${if (settings.compassOffset >= 0) "+" else ""}${settings.compassOffset.toInt()}°  — aligns compass with vehicle front",
+                    icon          = Icons.Default.Explore,
+                    accent        = accent,
                     value         = settings.compassOffset,
                     onValueChange = { onUpdate { copy(compassOffset = it) } },
                     valueRange    = -180f..180f,
-                    steps         = 71, // 5 degree steps: 360 / 5 - 1 = 71 steps
-                    colors        = sliderColors(accent),
-                    modifier      = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                    steps         = 71 // 5 degree steps: 360 / 5 - 1 = 71 steps
                 )
             }
         }
@@ -1209,6 +1190,23 @@ fun SettingsScreen(
         }
 
         SettingsSection("Diagnostics") {
+            SettingsRow(
+                label    = "Background Watchers",
+                sublabel = if (settings.backgroundWatchersEnabled)
+                    "Logging every settings and CAN change to vendor/*.log"
+                else
+                    "Off — logs every settings and CAN bus change for the whole session when on",
+                icon = Icons.Default.Radar
+            ) {
+                Switch(
+                    checked         = settings.backgroundWatchersEnabled,
+                    onCheckedChange = { onUpdate { copy(backgroundWatchersEnabled = it) } },
+                    colors          = switchColors(accent)
+                )
+            }
+
+            SettingsDivider()
+
             SettingsButton(
                 label    = "Live Vehicle Values",
                 sublabel = "Watch which id moves as you turn a knob",
@@ -1260,67 +1258,6 @@ fun SettingsScreen(
                     ) runMicProbe() else runCatching {
                         micPermission.launch(Manifest.permission.RECORD_AUDIO)
                     }
-                }
-            )
-
-            SettingsDivider()
-
-            SettingsButton(
-                label    = "Dump Vendor Data IDs",
-                sublabel = canIdResult
-                    ?: "Reads the id constants out of the installed CAN box class",
-                icon     = Icons.Default.Tag,
-                accent   = accent,
-                onClick  = {
-                    canIdResult = "reading…"
-                    probeScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                        val result = runCatching {
-                            val text = com.openlauncher.app.util.CanIdDumper.dump(context)
-                            val dir = java.io.File(context.getExternalFilesDir(null), "vendor")
-                                .apply { mkdirs() }
-                            java.io.File(dir, "can-ids.txt").writeText(text)
-                            "saved · ${text.lines().size} lines"
-                        }.getOrElse { "failed: ${it.javaClass.simpleName}: ${it.message}" }
-                        withContext(kotlinx.coroutines.Dispatchers.Main) { canIdResult = result }
-                    }
-                }
-            )
-
-            SettingsDivider()
-
-            SettingsButton(
-                label    = "Dump CAN Database",
-                sublabel = canDbResult ?: "Reads the vendor id table out of protocolupdate",
-                icon     = Icons.Default.Storage,
-                accent   = accent,
-                onClick  = {
-                    canDbResult = runCatching {
-                        val text = com.openlauncher.app.util.CanbusDbDumper.dump(context)
-                        val dir = java.io.File(context.getExternalFilesDir(null), "vendor")
-                            .apply { mkdirs() }
-                        val file = java.io.File(dir, "canbus-db.txt")
-                        file.writeText(text)
-                        "saved to ${file.absolutePath}"
-                    }.getOrElse { "failed: ${it.javaClass.simpleName}" }
-                }
-            )
-
-            SettingsDivider()
-
-            SettingsButton(
-                label    = "Dump Vendor Interfaces",
-                sublabel = vendorExport
-                    ?: "Reads the SYU AIDL signatures out as text",
-                icon     = Icons.Default.Archive,
-                accent   = accent,
-                onClick  = {
-                    vendorExport = runCatching {
-                        val text = com.openlauncher.app.util.VendorInterfaceDumper.dump(context)
-                        val dir = com.openlauncher.app.util.VendorApkExporter.exportDir(context)
-                        val file = java.io.File(dir, "syu-interfaces.txt")
-                        file.writeText(text)
-                        "saved to ${file.absolutePath}"
-                    }.getOrElse { "failed: ${it.javaClass.simpleName}" }
                 }
             )
 
@@ -1527,6 +1464,46 @@ private fun SettingsSection(
         Column(modifier = Modifier.fillMaxWidth(), content = content)
         HorizontalDivider(color = dividerColor)
     }
+}
+
+/**
+ * A slider that starts locked, with a switch to unlock it.
+ *
+ * A bare Slider claims every touch that lands on it regardless of which way
+ * the drag turns out to go, so a vertical swipe over one — meant to scroll
+ * the settings list past it — drags the value instead. Disabled, it does
+ * not intercept the gesture at all and the scroll goes through to the list
+ * beneath it; the switch is what hands control back to the slider on
+ * purpose, for the moment an actual adjustment is wanted.
+ */
+@Composable
+private fun ColumnScope.EditableSlider(
+    label: String,
+    sublabel: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    accent: Color,
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    valueRange: ClosedFloatingPointRange<Float>,
+    steps: Int
+) {
+    var unlocked by remember { mutableStateOf(false) }
+    SettingsRow(label = label, sublabel = sublabel, icon = icon) {
+        Switch(
+            checked         = unlocked,
+            onCheckedChange = { unlocked = it },
+            colors          = switchColors(accent)
+        )
+    }
+    Slider(
+        value         = value,
+        onValueChange = onValueChange,
+        valueRange    = valueRange,
+        steps         = steps,
+        enabled       = unlocked,
+        colors        = sliderColors(accent),
+        modifier      = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+    )
 }
 
 @Composable

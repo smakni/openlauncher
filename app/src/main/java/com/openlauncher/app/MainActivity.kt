@@ -258,6 +258,7 @@ class MainActivity : ComponentActivity() {
                                         onSetVitalsAsBars   = { asBars -> vm.updateSettings { copy(vitalsAsBars = asBars) } },
                                         onSetSpeedometerDigitalOnly = { digital -> vm.updateSettings { copy(speedometerDigitalOnly = digital) } },
                                         onSetSpeedometerShowTacho = { show -> vm.updateSettings { copy(speedometerShowTacho = show) } },
+                                        onSetSpeedometerShowGear = { show -> vm.updateSettings { copy(speedometerShowGear = show) } },
                                         onUpdateSoundPad    = { idx, pad -> vm.updateSoundboardPad(idx, pad) },
                                         hardwareRadio         = hardwareRadio,
                                         onLaunchHardwareRadio = { vm.launchHardwareRadioApp() },

@@ -39,6 +39,12 @@ data class VehicleState(
     /** The car's low-fuel lamp, where it reports one. */
     val lowFuelWarning: Boolean? = null,
     /**
+     * Gear-lever letter (P/R/N/S/D), decoded from the CAN decoder's raw
+     * selector position via VendorIds.gearLabel. Null until the car has sent
+     * a value, or if it sends one this unit's mapping doesn't cover.
+     */
+    val gear: String? = null,
+    /**
      * Whether the CAN decoder service is bound.
      *
      * Shown by the widgets that depend on it, because "not connected" and

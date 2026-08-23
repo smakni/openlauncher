@@ -42,6 +42,12 @@ class SettingsWatcher(private val context: Context) {
         }
     }
 
+    /** Idempotent, and safe to call whether or not [start] ever ran. */
+    fun stop() {
+        job?.cancel()
+        job = null
+    }
+
     private fun append(changes: List<Triple<String, String, String>>) = runCatching {
         val dir = File(context.getExternalFilesDir(null), "vendor").apply { mkdirs() }
         val file = File(dir, "settings-watch.log")

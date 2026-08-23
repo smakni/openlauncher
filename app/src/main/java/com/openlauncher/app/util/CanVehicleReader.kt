@@ -39,7 +39,7 @@ class CanVehicleReader(private val context: Context) {
     data class CanVehicle(
         val engineRpm: Int? = null,
         val speedKph: Int? = null,
-        /** Raw gear code. Meaning per car; not decoded until confirmed. */
+        /** Raw gear code. Decoded by VendorIds.gearLabel; kept raw here since the mapping is per car. */
         val gearRaw: Int? = null,
         val outsideTempC: Double? = null,
         /** Fuel remaining, in litres. This car sends zero and nothing else. */

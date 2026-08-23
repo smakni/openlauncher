@@ -53,7 +53,7 @@ object VendorIds {
     val SIGNALS: List<Signal> = listOf(
         Signal(105, "Speed", "km/h"),
         Signal(107, "Engine", "rpm"),
-        Signal(131, "Gear", "P/R/N/D"),
+        Signal(131, "Gear", "P/R/N/S/D"),
         // The decoder declares a volume id and this car does not send it: it
         // never appeared while every neighbouring id did. The head unit's own
         // volume lives on the sound module instead — see SOUND_SIGNALS.
@@ -151,6 +151,30 @@ object VendorIds {
      * badly wrong one. It survived only because the value never arrived.
      */
     fun fuelLitres(raw: Int): Int? = raw.takeIf { it in 1..200 }
+
+    /**
+     * Gear-lever letter, from the raw selector position on id 131.
+     *
+     * Read off vendor/canbus-watch.log rather than guessed. The car's own
+     * selector is a rotary dial, so turning it from one detent to another
+     * sweeps through every position between them, and the watcher's log
+     * caught exactly that: raw 0 held for eight straight minutes of parking,
+     * then brief transients through 1 and 2 on the way back out to 4. That
+     * dwell time is what tells P from a mid-turn value passed through in
+     * under a second — the two would otherwise look identical.
+     *
+     * 3 has never been seen, which is a gap rather than a confirmation: this
+     * car's dial may simply not have a Sport detent, or driving so far never
+     * selected it. Returns null there rather than guess.
+     */
+    fun gearLabel(raw: Int): String? = when (raw) {
+        0 -> "P"
+        1 -> "R"
+        2 -> "N"
+        3 -> "S"
+        4 -> "D"
+        else -> null
+    }
 
     data class Signal(val id: Int, val name: String, val unit: String)
 }

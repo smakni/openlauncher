@@ -133,6 +133,7 @@ fun HomeScreen(
     onSetVitalsAsBars: (Boolean) -> Unit = {},
     onSetSpeedometerDigitalOnly: (Boolean) -> Unit = {},
     onSetSpeedometerShowTacho: (Boolean) -> Unit = {},
+    onSetSpeedometerShowGear: (Boolean) -> Unit = {},
     onUpdateSoundPad: (index: Int, pad: com.openlauncher.app.data.SoundPadConfig) -> Unit = { _, _ -> },
     hardwareRadio: com.openlauncher.app.viewmodel.LauncherViewModel.HardwareRadioState? = null,
     onLaunchHardwareRadio: () -> Unit = {},
@@ -483,6 +484,7 @@ fun HomeScreen(
                             canSpeedKph = vehicle.speedKph,
                             rpm         = vehicle.rpm,
                             showTacho   = settings.speedometerShowTacho,
+                            gear        = vehicle.gear.takeIf { settings.speedometerShowGear },
                             modifier  = Modifier.fillMaxSize()
                         )
                         "VITALS" -> VitalsWidget(
@@ -585,6 +587,7 @@ fun HomeScreen(
             vitalsAsBars        = settings.vitalsAsBars,
             speedometerDigitalOnly = settings.speedometerDigitalOnly,
             speedometerShowTacho = settings.speedometerShowTacho,
+            speedometerShowGear = settings.speedometerShowGear,
             carPlayPackage      = settings.carPlayPackage,
             androidAutoPackage  = settings.androidAutoPackage,
             pipAppPackage       = settings.pipAppPackage,
@@ -600,6 +603,7 @@ fun HomeScreen(
             onSetVitalsAsBars   = { onSetVitalsAsBars(it) },
             onSetSpeedometerDigitalOnly = { onSetSpeedometerDigitalOnly(it) },
             onSetSpeedometerShowTacho = { onSetSpeedometerShowTacho(it) },
+            onSetSpeedometerShowGear = { onSetSpeedometerShowGear(it) },
             onDismiss           = { contextMenuId = null }
         )
     }
@@ -642,6 +646,7 @@ private fun WidgetContextMenu(
     vitalsAsBars: Boolean,
     speedometerDigitalOnly: Boolean,
     speedometerShowTacho: Boolean,
+    speedometerShowGear: Boolean,
     carPlayPackage: String = "",
     androidAutoPackage: String = "",
     pipAppPackage: String = "",
@@ -657,6 +662,7 @@ private fun WidgetContextMenu(
     onSetVitalsAsBars: (Boolean) -> Unit,
     onSetSpeedometerDigitalOnly: (Boolean) -> Unit,
     onSetSpeedometerShowTacho: (Boolean) -> Unit,
+    onSetSpeedometerShowGear: (Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
     val menuBg    = if (isDayMode) Color(0xFFFFFFFF) else Color(0xFF111111)
@@ -732,6 +738,14 @@ private fun WidgetContextMenu(
                     icon    = Icons.Default.Adjust,
                     tint    = if (speedometerShowTacho) accent else inactiveMenuTint,
                     onClick = { onSetSpeedometerShowTacho(!speedometerShowTacho); onDismiss() },
+                    isDayMode = isDayMode
+                )
+                HorizontalDivider(color = menuDivider)
+                ContextRow(
+                    label   = if (speedometerShowGear) "GEAR LETTER ON" else "GEAR LETTER OFF",
+                    icon    = Icons.Default.SwapVert,
+                    tint    = if (speedometerShowGear) accent else inactiveMenuTint,
+                    onClick = { onSetSpeedometerShowGear(!speedometerShowGear); onDismiss() },
                     isDayMode = isDayMode
                 )
             }
