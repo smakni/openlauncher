@@ -3,36 +3,25 @@ package com.openlauncher.app.viewmodel
 import android.app.Application
 import android.content.Context
 import android.content.Intent
-import android.database.ContentObserver
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
-import android.provider.Settings as AndroidSettings
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.openlauncher.app.R
 import com.openlauncher.app.data.AppSettings
 import com.openlauncher.app.data.DayNightMode
 import com.openlauncher.app.data.DefaultShortcutIcon
-import com.openlauncher.app.data.GRID_COLS
-import com.openlauncher.app.data.GRID_ROWS
 import com.openlauncher.app.data.SettingsRepository
 import com.openlauncher.app.data.ShortcutConfig
 import com.openlauncher.app.data.SoundPadConfig
 import com.openlauncher.app.data.WeatherApi
-import com.openlauncher.app.data.activeWidgetIds
-import com.openlauncher.app.data.computeWidgetMove
 import com.openlauncher.app.data.defaultShortcuts
 import com.openlauncher.app.util.SunriseSunset
 import com.openlauncher.app.model.AppInfo
 import com.openlauncher.app.model.NavDestination
 import com.openlauncher.app.model.NowPlayingState
-import com.openlauncher.app.model.ObdStatus
-import com.openlauncher.app.model.VehicleState
 import com.openlauncher.app.model.WeatherState
-import com.openlauncher.app.obd.ObdManager
 import com.openlauncher.app.service.MediaListenerService
 import com.openlauncher.app.util.LocationCompassManager
 import com.openlauncher.app.util.LocationData
@@ -46,19 +35,16 @@ private const val BEARING_SAVE_DELTA = 10f
 private const val POSITION_SAVE_DEGREES = 0.001
 
 /**
- * How long a remembered outside temperature stays worth showing.
+ * Settings, navigation, layout, apps, media, weather, location and map.
  *
- * Long enough to cover a stop for fuel or a night's parking in settled weather,
- * short enough that yesterday's warm afternoon is never presented as this
- * morning's frost.
+ * The car lives in [VehicleViewModel] (head unit modules through SyuBridge, and
+ * the OBD dongle); the radio widget's backends in [HardwareRadioController]; the
+ * widget-grid edits in [WidgetLayoutEditor].
  */
-private const val REMEMBERED_TEMP_MAX_AGE_MS = 3L * 60 * 60 * 1000
-
 class LauncherViewModel(application: Application) : AndroidViewModel(application) {
 
     private val settingsRepo = SettingsRepository(application)
     private val locationMgr  = LocationCompassManager(application)
-    private val obdMgr       = ObdManager(application)
 
     // ── Offline map ───────────────────────────────────────────────────────────
     // Lazy: building this eagerly touched MapLibre before it was initialised
@@ -111,88 +97,6 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun clearDownloadedMaps() = mapDownloader.clear()
 
     fun cancelMapDownload() = mapDownloader.cancel()
-
-    // ── Vehicle data ──────────────────────────────────────────────────────────
-
-    /** The CAN decoder, which reports without any adapter being fitted. */
-    private val canReader = com.openlauncher.app.util.CanVehicleReader(getApplication())
-
-    val canVehicle = canReader.vehicle
-
-    /**
-     * Engine data from whichever source has it.
-     *
-     * The dongle wins where it answers, because it reads the ECU directly and
-     * carries readings the decoder has no id for at all — coolant, boost, load.
-     * But it needs an adapter, a pairing and a live socket, and the decoder
-     * needs none of those, so it fills in underneath rather than being a
-     * fallback of last resort. On a car with no dongle fitted it is the only
-     * source, and it is a real one: the engine speed it reports was watched
-     * drifting around a diesel idle while parked.
-     */
-    val vehicle: StateFlow<VehicleState> =
-        kotlinx.coroutines.flow.combine(
-            obdMgr.vehicle, canReader.vehicle, settingsRepo.settingsFlow
-        ) { obd, can, prefs ->
-            // Falls back to the temperature last seen, if it was seen recently.
-            // The decoder sends this only when it changes, so on a car that has
-            // been sitting there is nothing to send and the widget would stay
-            // blank for as long as the weather held. An hour old is still a
-            // better answer than none; a day old is not an answer at all, and a
-            // stale reading believed is worse than an empty one.
-            val remembered = prefs.lastAmbientTempC.toDouble()
-                .takeIf {
-                    prefs.lastAmbientTempAtMs > 0L &&
-                        System.currentTimeMillis() - prefs.lastAmbientTempAtMs < REMEMBERED_TEMP_MAX_AGE_MS
-                }
-            obd.copy(
-                rpm = obd.rpm ?: can.engineRpm,
-                speedKph = obd.speedKph ?: can.speedKph,
-                ambientTempC = can.outsideTempC ?: remembered,
-                fuelLevelPct = obd.fuelLevelPct,
-                fuelLitresCan = can.fuelRaw
-                    ?.let { com.openlauncher.app.util.VendorIds.fuelLitres(it) },
-                lowFuelWarning = can.lowFuelWarning,
-                canConnected = can.connected,
-                tempSensorPresent = can.tempSensorPresent
-            )
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, VehicleState())
-
-    /**
-     * Keeps the last outside temperature, so the next start has one to show.
-     *
-     * Written only when the value changes, which the decoder already ensures —
-     * so this costs one small write per genuine change in the weather rather
-     * than one per callback.
-     */
-    private fun rememberAmbientTemperature() {
-        viewModelScope.launch {
-            canReader.vehicle
-                .map { it.outsideTempC }
-                .filterNotNull()
-                .distinctUntilChanged()
-                .collect { celsius ->
-                    updateSettings {
-                        copy(
-                            lastAmbientTempC = celsius.toFloat(),
-                            lastAmbientTempAtMs = System.currentTimeMillis()
-                        )
-                    }
-                }
-        }
-    }
-
-    val obdStatus: StateFlow<ObdStatus>    = obdMgr.status
-
-    /**
-     * Paired adapters as (MAC, display name). Reading a device name needs
-     * BLUETOOTH_CONNECT, so this returns empty rather than throwing when the
-     * permission has not been granted yet — settings then shows an empty list
-     * instead of the picker crashing.
-     */
-    fun pairedObdAdapters(): List<Pair<String, String>> = runCatching {
-        obdMgr.bondedAdapters().map { it.address to (it.name ?: it.address) }
-    }.getOrDefault(emptyList())
 
     // ── Settings ──────────────────────────────────────────────────────────────
     private val _settingsLoaded = MutableStateFlow(false)
@@ -311,146 +215,18 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun clearPipApp()          { updateSettings { copy(pipAppPackage = "") } }
     fun clearRadioApp()        { updateSettings { copy(radioPackage = "") } }
 
-    fun updateWidgetConfig(id: String, spanX: Int, spanY: Int) {
-        updateSettings {
-            val resized = widgetLayout.map { w ->
-                if (w.id == id) w.copy(
-                    spanX = spanX.coerceIn(1, GRID_COLS - w.gridX),
-                    spanY = spanY.coerceIn(1, GRID_ROWS - w.gridY)
-                ) else w
-            }
-            // Re-run collision resolution so enlarging a widget pushes neighbors
-            // aside instead of stacking on top of them
-            val activeIds = activeWidgetIds()
-            val active    = resized.filter { it.enabled && it.id in activeIds }
-            val inactive  = resized.filter { !it.enabled || it.id !in activeIds }
-            val target    = active.find { it.id == id }
-            copy(widgetLayout = if (target != null)
-                computeWidgetMove(active, id, target.gridX, target.gridY) + inactive
-            else resized)
-        }
-    }
+    fun updateWidgetConfig(id: String, spanX: Int, spanY: Int) =
+        updateSettings { WidgetLayoutEditor.updateWidgetConfig(this, id, spanX, spanY) }
 
-    fun moveWidgetConfig(id: String, gridX: Int, gridY: Int) {
-        updateSettings {
-            val activeIds = activeWidgetIds()
-            val active   = widgetLayout.filter { it.enabled && it.id in activeIds }
-            val inactive = widgetLayout.filter { !it.enabled || it.id !in activeIds }
-            copy(widgetLayout = computeWidgetMove(active, id, gridX, gridY) + inactive)
-        }
-    }
+    fun moveWidgetConfig(id: String, gridX: Int, gridY: Int) =
+        updateSettings { WidgetLayoutEditor.moveWidgetConfig(this, id, gridX, gridY) }
 
-    fun addWidget(id: String) {
-        updateSettings {
-            val activeIds = activeWidgetIds()
-            var layout    = widgetLayout
-            var cell      = freeCellIn(layout, activeIds)
+    fun addWidget(id: String) = updateSettings { WidgetLayoutEditor.addWidget(this, id) }
 
-            // If grid is full, shrink the largest multi-cell widget by one span to make room
-            if (cell == null) {
-                val candidate = layout
-                    .filter { it.enabled && it.id in activeIds && it.spanX * it.spanY > 1 }
-                    .maxByOrNull { it.spanX * it.spanY }
-                if (candidate != null) {
-                    layout = layout.map { w ->
-                        if (w.id == candidate.id)
-                            if (w.spanY > 1) w.copy(spanY = w.spanY - 1) else w.copy(spanX = w.spanX - 1)
-                        else w
-                    }
-                    cell = freeCellIn(layout, activeIds)
-                }
-            }
+    fun removeWidget(id: String) = updateSettings { WidgetLayoutEditor.removeWidget(this, id) }
 
-            val cell_ = cell ?: return@updateSettings this
-
-            val withShow = when (id) {
-                "CLOCK"       -> copy(showClock = true)
-                "WEATHER"     -> copy(showWeather = true)
-                "NOW_PLAYING" -> copy(showNowPlaying = true)
-                "TELEMETRY"   -> copy(showTelemetry = true)
-                "ALTIMETER"   -> copy(showAltimeter = true)
-                "SPEEDOMETER" -> copy(showSpeedometer = true)
-                "VITALS"      -> copy(showVitals = true)
-                "TRIP_TRACKER" -> copy(showTripTracker = true)
-                "SOUNDBOARD"  -> copy(showSoundboard = true)
-                "VEHICLE"     -> copy(showVehicle = true)
-                "TEMPERATURE" -> copy(showTemperature = true)
-                "FUEL"        -> copy(showFuel = true)
-                "MAP"         -> copy(showMap = true)
-                else          -> this
-            }
-            val idx       = layout.indexOfFirst { it.id == id }
-            val newLayout = if (idx >= 0) layout.toMutableList().also { list ->
-                val w = list[idx]
-                // Try to keep the widget's previous span; if no free area fits it,
-                // fall back to 1×1 at the free cell so it can't overlap neighbors
-                val area = if (w.spanX > 1 || w.spanY > 1) freeAreaIn(layout, activeIds, w.spanX, w.spanY) else null
-                list[idx] = if (area != null)
-                    w.copy(enabled = true, gridX = area.first, gridY = area.second)
-                else
-                    w.copy(enabled = true, gridX = cell_.first, gridY = cell_.second, spanX = 1, spanY = 1)
-            } else {
-                layout + com.openlauncher.app.data.WidgetConfig(id, cell_.first, cell_.second)
-            }
-            withShow.copy(widgetLayout = newLayout)
-        }
-    }
-
-    fun removeWidget(id: String) {
-        updateSettings {
-            when (id) {
-                "CLOCK"       -> copy(showClock = false)
-                "WEATHER"     -> copy(showWeather = false)
-                "NOW_PLAYING" -> copy(showNowPlaying = false)
-                "TELEMETRY"   -> copy(showTelemetry = false)
-                "ALTIMETER"   -> copy(showAltimeter = false)
-                "SPEEDOMETER" -> copy(showSpeedometer = false)
-                "VITALS"      -> copy(showVitals = false)
-                "TRIP_TRACKER" -> copy(showTripTracker = false)
-                "SOUNDBOARD"  -> copy(showSoundboard = false)
-                "VEHICLE"     -> copy(showVehicle = false)
-                "TEMPERATURE" -> copy(showTemperature = false)
-                "FUEL"        -> copy(showFuel = false)
-                "MAP"         -> copy(showMap = false)
-                else          -> this
-            }
-        }
-    }
-
-    fun updateSoundboardPad(index: Int, pad: SoundPadConfig) {
-        updateSettings {
-            // Persisted lists from older versions may be shorter than the 6 pads
-            // the widget displays — pad before assigning to avoid IndexOutOfBounds
-            val padded = soundboardPads.toMutableList()
-            while (padded.size <= index) padded.add(SoundPadConfig("+", synthType = ""))
-            padded[index] = pad
-            copy(soundboardPads = padded)
-        }
-    }
-
-    private fun freeCellIn(
-        layout: List<com.openlauncher.app.data.WidgetConfig>,
-        activeIds: Set<String>
-    ): Pair<Int, Int>? = freeAreaIn(layout, activeIds, 1, 1)
-
-    private fun freeAreaIn(
-        layout: List<com.openlauncher.app.data.WidgetConfig>,
-        activeIds: Set<String>,
-        spanX: Int,
-        spanY: Int
-    ): Pair<Int, Int>? {
-        val occupied = buildSet<Pair<Int, Int>> {
-            layout.filter { it.enabled && it.id in activeIds }.forEach { w ->
-                for (dx in 0 until w.spanX) for (dy in 0 until w.spanY) add(w.gridX + dx to w.gridY + dy)
-            }
-        }
-        for (row in 0 until GRID_ROWS) for (col in 0 until GRID_COLS) {
-            if (col + spanX > GRID_COLS || row + spanY > GRID_ROWS) continue
-            if ((0 until spanX).all { dx -> (0 until spanY).all { dy -> (col + dx to row + dy) !in occupied } })
-                return col to row
-        }
-        return null
-    }
+    fun updateSoundboardPad(index: Int, pad: SoundPadConfig) =
+        updateSettings { WidgetLayoutEditor.updateSoundboardPad(this, index, pad) }
 
     fun cancelCarPlayPicker() {
         _appPickerTarget.value = null
@@ -610,197 +386,17 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     }
 
     // ── Radio ─────────────────────────────────────────────────────────────────
-    // Android has no public FM tuner API (the Broadcast Radio HAL is @SystemApi),
-    // so the radio widget mirrors the unit's real tuner through two backends:
-    //   1. szchoiceway MCU units — Settings.Global JSON + canbus broadcasts.
-    //      Full control: seek, band switching, direct frequency tuning.
-    //   2. Any other unit — the vendor radio app's MediaSession. Frequency and
-    //      station are parsed from session metadata; seek maps to skip next/prev
-    //      (how steering-wheel keys drive these apps). No direct tuning.
-    data class HardwareRadioState(
-        val band: String,
-        val freq: String,
-        val stationName: String? = null,
-        // Direct tuning + FM1/FM2/FM3/AM switching — vendor MCU backend only
-        val canTune: Boolean = false
-    ) {
-        val display get() = "$band  $freq"
-        val isAm    get() = band.equals("AM", ignoreCase = true)
-    }
+    private val radioCtl = HardwareRadioController(getApplication(), viewModelScope, settings, nowPlaying)
 
-    private val _mcuRadio = MutableStateFlow<HardwareRadioState?>(null)
+    val hardwareRadio: StateFlow<HardwareRadioState?> = radioCtl.hardwareRadio
 
-    private fun packageInstalled(pkg: String) = runCatching {
-        getApplication<Application>().packageManager.getPackageInfo(pkg, 0)
-    }.isSuccess
-
-    private val hasSzchoicewayMcu: Boolean by lazy {
-        packageInstalled("com.szchoiceway.radio") ||
-        packageInstalled("com.szchoiceway.eventcenter") ||
-        runCatching {
-            AndroidSettings.Global.getString(
-                getApplication<Application>().contentResolver, "SYS_MEDIA_INFO_JSON"
-            ) != null
-        }.getOrDefault(false)
-    }
-
-    private fun parseRadioJson(): HardwareRadioState? {
-        return try {
-            val json = AndroidSettings.Global.getString(
-                getApplication<Application>().contentResolver, "SYS_MEDIA_INFO_JSON"
-            ) ?: return null
-            val title = org.json.JSONObject(json).optString("mediaTitle", "") // e.g. "FM1 90.10"
-            if (title.isEmpty()) return null
-            val parts = title.trim().split("\\s+".toRegex())
-            if (parts.size < 2) return null
-            HardwareRadioState(band = parts[0], freq = parts[1], canTune = true)
-        } catch (e: Exception) {
-            android.util.Log.e("RadioMcu", "parseRadioJson error", e)
-            null
-        }
-    }
-
-    private var radioObserver: ContentObserver? = null
-
-    private fun startHardwareRadioObserver() {
-        if (radioObserver != null) return
-        _mcuRadio.value = parseRadioJson()
-        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) {
-                _mcuRadio.value = parseRadioJson()
-            }
-        }
-        getApplication<Application>().contentResolver.registerContentObserver(
-            AndroidSettings.Global.getUriFor("SYS_MEDIA_INFO_JSON"),
-            false, observer
-        )
-        radioObserver = observer
-    }
-
-    // ── MediaSession radio backend (universal fallback) ───────────────────────
-
-    private fun looksLikeRadioPackage(pkg: String): Boolean {
-        val p = pkg.lowercase()
-        return "radio" in p || "fmradio" in p || "tuner" in p || p.endsWith(".fm") || ".fm." in p
-    }
-
-    private fun isRadioSessionPackage(pkg: String): Boolean {
-        val assigned = settings.value.radioPackage
-        return if (assigned.isNotEmpty()) pkg == assigned else looksLikeRadioPackage(pkg)
-    }
-
-    // Matches "FM1 90.10", "99.9 MHz", "FM 99.9 WXYZ", "1040 kHz", "99,9" …
-    private val sessionFreqPattern =
-        Regex("""(?:\b(FM\s?\d?|AM)\b)?\s*(\d{2,4}(?:[.,]\d{1,2})?)\s*(MHz|kHz)?""", RegexOption.IGNORE_CASE)
-
-    private fun parseSessionRadio(np: NowPlayingState): HardwareRadioState? {
-        val pkg = np.controller?.packageName ?: return null
-        if (!isRadioSessionPackage(pkg)) return null
-
-        val text = listOf(np.title, np.artist)
-            .filter { it.isNotBlank() && it != "Unknown" }
-            .joinToString("  ")
-        val match   = sessionFreqPattern.find(text)
-        val rawFreq = match?.groupValues?.get(2)?.replace(',', '.')?.takeIf { it.isNotEmpty() }
-        val freqVal = rawFreq?.toFloatOrNull()
-        val explicitBand = match?.groupValues?.get(1)?.replace(" ", "")?.uppercase().orEmpty()
-        val band = when {
-            explicitBand.isNotEmpty()                 -> explicitBand
-            freqVal != null && freqVal in 520f..1710f -> "AM"
-            else                                      -> "FM"
-        }
-        // Whatever isn't the frequency is the station / RDS text
-        val station = (if (match != null) text.replace(match.value, "") else text)
-            .trim(' ', '-', '|', '/', '•')
-            .takeIf { it.isNotBlank() }
-        return HardwareRadioState(band = band, freq = rawFreq ?: "—", stationName = station, canTune = false)
-    }
-
-    // MCU backend wins when present; otherwise mirror the radio app's session
-    val hardwareRadio: StateFlow<HardwareRadioState?> =
-        combine(_mcuRadio, nowPlaying, settings) { mcu, np, _ ->
-            mcu ?: np?.let { parseSessionRadio(it) }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    private fun radioSessionController() = nowPlaying.value?.controller?.takeIf { c ->
-        c.packageName?.let { isRadioSessionPackage(it) } == true
-    }
-
-    // Send a radio keyCode to the MCU via the EventService broadcast channel.
-    // Permission com.szchoiceway.permission.broadcast (prot=normal) is required and declared.
-    // keyCodes: 15=seek_up, 14=seek_down, 30=fm_cycle, 31=am
-    private fun sendMcuByteArray(bytes: ByteArray) {
-        runCatching {
-            val intent = Intent("com.szchoiceway.eventcenter.EventUtils.ACTION_MCU_CMD_EVENT").apply {
-                putExtra("EventUtils.MCU_CMD_DATA", bytes)
-            }
-            getApplication<Application>().sendBroadcast(intent)
-        }
-    }
-
-    private fun sendMcuBytes(vararg bytes: Byte) = sendMcuByteArray(bytes)
-
-    // Tune to a specific frequency.
-    // Canbus frame: 0x5a 0xa5 0x0d [0x91 bandByte bank(2) zeros... freqAscii] checksum
-    // Checksum = low byte of sum of all preceding bytes.
-    // Wrapped with 0x0d 0x08 sub-command prefix for MCU_CMD_DATA.
-    fun radioTune(band: String, freqMhz: Float) {
-        if (!hasSzchoicewayMcu) return // direct tuning is MCU-only
-        val bandByte  = when (band) { "FM3" -> 0x03.toByte(); "AM" -> 0x04.toByte(); else -> 0x01.toByte() }
-        val bankStr   = if (band == "FM2") "02" else "01"
-        val freqStr   = if (band == "AM") String.format(java.util.Locale.US, "%.0f", freqMhz) else String.format(java.util.Locale.US, "%.1f", freqMhz)
-        val padding   = 9 - freqStr.length
-        val header    = byteArrayOf(0x5a.toByte(), 0xa5.toByte(), 0x0d.toByte())
-        val data      = byteArrayOf(0x91.toByte(), bandByte,
-                            bankStr[0].code.toByte(), bankStr[1].code.toByte()) +
-                        ByteArray(padding) +
-                        freqStr.map { it.code.toByte() }.toByteArray()
-        val frame     = header + data
-        val checksum  = (frame.sumOf { it.toInt() and 0xFF } and 0xFF).toByte()
-        val finalPayload = byteArrayOf(0x0d.toByte(), 0x08.toByte()) + frame + byteArrayOf(checksum)
-        sendMcuByteArray(finalPayload)
-    }
-
-    private val mcuActive get() = _mcuRadio.value != null
-
-    // Seek routes to the MCU when that backend is live, otherwise to the radio
-    // app's MediaSession — skip next/prev is how these apps expose seek.
-    fun radioSeekUp()   { if (mcuActive) sendMcuBytes(0x02, 0x0f) else radioSessionController()?.transportControls?.skipToNext() }
-    fun radioSeekDown() { if (mcuActive) sendMcuBytes(0x02, 0x0e) else radioSessionController()?.transportControls?.skipToPrevious() }
-    // Band switching and direct tuning only exist on the MCU backend
-    fun radioCycleFm()  { if (mcuActive) sendMcuBytes(0x02, 0x1e) }
-    fun radioSwitchAm() { if (mcuActive) sendMcuBytes(0x02, 0x1f) }
-    fun radioStart()    { sendMcuBytes(0x01, 0x01) }
-    fun radioStop()     { sendMcuBytes(0x01, 0x63) }
-
-    fun stopHardwareRadioApp() {
-        if (mcuActive) radioStop()
-        else radioSessionController()?.transportControls?.pause()
-    }
-
-    fun launchHardwareRadioApp() {
-        if (hasSzchoicewayMcu) radioStart()
-        val pkg = settings.value.radioPackage.ifEmpty {
-            when {
-                hasSzchoicewayMcu -> "com.szchoiceway.radio"
-                else              -> radioSessionController()?.packageName ?: ""
-            }
-        }
-        if (pkg.isNotEmpty()) {
-            runCatching {
-                val intent = getApplication<Application>().packageManager
-                    .getLaunchIntentForPackage(pkg)
-                    ?: Intent(Intent.ACTION_MAIN).apply {
-                        `package` = pkg
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                    }
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                getApplication<Application>().startActivity(intent)
-            }
-        }
-        // Resume playback if the session is just paused
-        radioSessionController()?.transportControls?.play()
-    }
+    fun radioTune(band: String, freqMhz: Float) = radioCtl.radioTune(band, freqMhz)
+    fun radioSeekUp() = radioCtl.radioSeekUp()
+    fun radioSeekDown() = radioCtl.radioSeekDown()
+    fun radioCycleFm() = radioCtl.radioCycleFm()
+    fun radioSwitchAm() = radioCtl.radioSwitchAm()
+    fun stopHardwareRadioApp() = radioCtl.stopHardwareRadioApp()
+    fun launchHardwareRadioApp() = radioCtl.launchHardwareRadioApp()
 
     fun refreshConnectivity() {
         val cm = getApplication<Application>().getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -822,24 +418,15 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     }
 
     override fun onCleared() {
-        runCatching { canReader.stop() }
         super.onCleared()
         locationMgr.stop()
-        obdMgr.stop()
-        radioObserver?.let { getApplication<Application>().contentResolver.unregisterContentObserver(it) }
-        radioObserver = null
+        radioCtl.stop()
     }
 
     init {
-        // Bound for the life of the view model. The decoder reports whether or
-        // not a dongle is fitted, so there is nothing to wait for and no setting
-        // to gate it behind.
-        runCatching { canReader.start() }
-        rememberAmbientTemperature()
-
         loadInstalledApps()
         refreshConnectivity()
-        if (hasSzchoicewayMcu) startHardwareRadioObserver()
+        radioCtl.start()
 
         // Persist the heading, but sparingly: fixes arrive every second and
         // writing each one would hammer the store for a value only read at
@@ -875,17 +462,6 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             }
         }
 
-        // Follow the OBD settings rather than starting the link once: changing the
-        // adapter or the fuel type has to rebuild the connection, and turning the
-        // feature off has to release the socket so the dongle is free for other apps.
-        viewModelScope.launch {
-            settings
-                .map { Triple(it.obdEnabled, it.obdDeviceMac, it.fuelType) }
-                .distinctUntilChanged()
-                .collect { (enabled, mac, fuelType) ->
-                    if (enabled && mac.isNotBlank()) obdMgr.start(mac, fuelType) else obdMgr.stop()
-                }
-        }
         // Fetch weather on first location fix, then every 30 minutes.
         // The minute ticker covers the parked case where no location updates arrive.
         viewModelScope.launch {

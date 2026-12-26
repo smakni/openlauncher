@@ -155,6 +155,8 @@ data class AppSettings(
     val showVehicle: Boolean = false,
     val showTemperature: Boolean = false,
     val showFuel: Boolean = false,
+    // The head unit's Bluetooth phone (connected phone, call, way into the Phone screen).
+    val showPhone: Boolean = false,
     // Tank capacity, for turning the litres the decoder sends into a bar. The
     // car does not report it, and the Evoque diesel carries seventy.
     val fuelTankLitres: Int = 70,
@@ -206,6 +208,7 @@ fun AppSettings.activeWidgetIds(): Set<String> = buildSet {
     if (showVehicle) add("VEHICLE")
     if (showTemperature) add("TEMPERATURE")
     if (showFuel) add("FUEL")
+    if (showPhone) add("PHONE")
     if (showMap) add("MAP")
 }
 

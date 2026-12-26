@@ -49,7 +49,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import com.openlauncher.app.ui.components.ColorPickerDialog
 import com.openlauncher.app.ui.components.ConfirmDialog
-import com.openlauncher.app.ui.components.DiagnosticsDialog
 
 // Resolved at call site via LocalDayMode — see SettingsDivider / SettingsSection
 
@@ -65,63 +64,19 @@ fun SettingsScreen(
         com.openlauncher.app.util.DownloadState.Idle,
     onDownloadMap: () -> Unit = {},
     onClearMaps: () -> Unit = {},
+    onOpenDiagnostic: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     var showResetDialog       by remember { mutableStateOf(false) }
     var showObdPicker         by remember { mutableStateOf(false) }
-    var showDiagnostics       by remember { mutableStateOf(false) }
 
     // Listed from disk rather than from settings: the archive is a file, and a
     // stored name would go stale the moment one is deleted outside the app.
     var offlineMaps by remember { mutableStateOf(OfflineMapStore.installedArchives(context)) }
-    var vendorExport by remember { mutableStateOf<String?>(null) }
-    var syuProbe by remember { mutableStateOf<com.openlauncher.app.util.SyuProbe?>(null) }
-    var syuProbeStatus by remember { mutableStateOf<String?>(null) }
-    // Explicit, rather than inferred from the status text: the previous version
-    // tested whether that text contained a word, and the first press overwrote it
-    // with a message that did not, so the save branch was unreachable.
-    var syuProbeRunning by remember { mutableStateOf(false) }
-    var showSyuLive by remember { mutableStateOf(false) }
-    var canDbResult by remember { mutableStateOf<String?>(null) }
-    var micResult by remember { mutableStateOf<String?>(null) }
     var tileTestResult by remember { mutableStateOf<String?>(null) }
-    var canIdResult by remember { mutableStateOf<String?>(null) }
-    // Read once on entry: the file is written by the handler of a process that
-    // is on its way out, so it cannot change while this screen is open.
-    var lastCrash by remember {
-        mutableStateOf(com.openlauncher.app.util.CrashLog.read(context))
-    }
-
     val probeScope = rememberCoroutineScope()
 
-    fun runMicProbe() {
-        // Off the main thread. Opening the audio input blocks for as long as the
-        // driver takes, once per source, so running it inline froze the launcher
-        // for seconds and was reported as a crash — which, for a home screen that
-        // stops drawing, it may as well have been.
-        micResult = "probing…"
-        probeScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-            val result = runCatching {
-                val dir = java.io.File(context.getExternalFilesDir(null), "vendor")
-                    .apply { mkdirs() }
-                val file = java.io.File(dir, "mic-probe.txt")
-                // The file is the sink, written line by line, so a probe that
-                // dies partway still leaves everything up to the source that
-                // killed it — the one fact worth having.
-                val text = com.openlauncher.app.util.MicProbe.run(context, file)
-                // The muted line usually explains a silent recording on its own,
-                // so it is surfaced here rather than left in the file.
-                val muted = text.lineSequence().firstOrNull { it.startsWith("microphone muted") }
-                "saved · ${muted.orEmpty()}"
-            }.getOrElse { "failed: ${it.javaClass.simpleName} — partial file saved" }
-            withContext(kotlinx.coroutines.Dispatchers.Main) { micResult = result }
-        }
-    }
-
-    val micPermission = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { granted -> if (granted) runMicProbe() else micResult = "permission refused" }
     val mapArchivePicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -1210,151 +1165,11 @@ fun SettingsScreen(
 
         SettingsSection("Diagnostics") {
             SettingsButton(
-                label    = "Live Vehicle Values",
-                sublabel = "Watch which id moves as you turn a knob",
-                icon     = Icons.Default.Timeline,
-                accent   = accent,
-                onClick  = {
-                    val probe = syuProbe ?: com.openlauncher.app.util.SyuProbe(context)
-                        .also { syuProbe = it }
-                    if (!syuProbeRunning) {
-                        probe.start()
-                        syuProbeRunning = true
-                    }
-                    showSyuLive = true
-                }
-            )
-
-            SettingsDivider()
-
-            SettingsButton(
-                label    = "Probe Vehicle Data",
-                sublabel = syuProbeStatus ?: "Sweeps the SYU service for readable ids",
-                icon     = Icons.Default.Sensors,
-                accent   = accent,
-                onClick  = {
-                    val probe = syuProbe ?: com.openlauncher.app.util.SyuProbe(context)
-                        .also { syuProbe = it }
-                    if (syuProbeRunning) {
-                        syuProbeStatus = probe.writeReport() + "  ·  " + probe.status.value
-                        probe.stop()
-                        syuProbeRunning = false
-                    } else {
-                        probe.start()
-                        syuProbeRunning = true
-                        syuProbeStatus = "sweeping — press again in ~20s to save"
-                    }
-                }
-            )
-
-            SettingsDivider()
-
-            SettingsButton(
-                label    = "Probe Microphone",
-                sublabel = micResult ?: "Tests every audio source for a usable signal",
-                icon     = Icons.Default.Mic,
-                accent   = accent,
-                onClick  = {
-                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO)
-                        == PackageManager.PERMISSION_GRANTED
-                    ) runMicProbe() else runCatching {
-                        micPermission.launch(Manifest.permission.RECORD_AUDIO)
-                    }
-                }
-            )
-
-            SettingsDivider()
-
-            SettingsButton(
-                label    = "Dump Vendor Data IDs",
-                sublabel = canIdResult
-                    ?: "Reads the id constants out of the installed CAN box class",
-                icon     = Icons.Default.Tag,
-                accent   = accent,
-                onClick  = {
-                    canIdResult = "reading…"
-                    probeScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                        val result = runCatching {
-                            val text = com.openlauncher.app.util.CanIdDumper.dump(context)
-                            val dir = java.io.File(context.getExternalFilesDir(null), "vendor")
-                                .apply { mkdirs() }
-                            java.io.File(dir, "can-ids.txt").writeText(text)
-                            "saved · ${text.lines().size} lines"
-                        }.getOrElse { "failed: ${it.javaClass.simpleName}: ${it.message}" }
-                        withContext(kotlinx.coroutines.Dispatchers.Main) { canIdResult = result }
-                    }
-                }
-            )
-
-            SettingsDivider()
-
-            SettingsButton(
-                label    = "Dump CAN Database",
-                sublabel = canDbResult ?: "Reads the vendor id table out of protocolupdate",
-                icon     = Icons.Default.Storage,
-                accent   = accent,
-                onClick  = {
-                    canDbResult = runCatching {
-                        val text = com.openlauncher.app.util.CanbusDbDumper.dump(context)
-                        val dir = java.io.File(context.getExternalFilesDir(null), "vendor")
-                            .apply { mkdirs() }
-                        val file = java.io.File(dir, "canbus-db.txt")
-                        file.writeText(text)
-                        "saved to ${file.absolutePath}"
-                    }.getOrElse { "failed: ${it.javaClass.simpleName}" }
-                }
-            )
-
-            SettingsDivider()
-
-            SettingsButton(
-                label    = "Dump Vendor Interfaces",
-                sublabel = vendorExport
-                    ?: "Reads the SYU AIDL signatures out as text",
-                icon     = Icons.Default.Archive,
-                accent   = accent,
-                onClick  = {
-                    vendorExport = runCatching {
-                        val text = com.openlauncher.app.util.VendorInterfaceDumper.dump(context)
-                        val dir = com.openlauncher.app.util.VendorApkExporter.exportDir(context)
-                        val file = java.io.File(dir, "syu-interfaces.txt")
-                        file.writeText(text)
-                        "saved to ${file.absolutePath}"
-                    }.getOrElse { "failed: ${it.javaClass.simpleName}" }
-                }
-            )
-
-            SettingsDivider()
-
-            SettingsButton(
-                label    = "Last Crash",
-                // The last step is shown alongside, because a native fault kills
-                // the process below any handler and leaves no trace at all — so
-                // "no crash recorded" and "nothing went wrong" look identical
-                // without it.
-                sublabel = lastCrash
-                    ?.lineSequence()
-                    ?.firstOrNull { it.startsWith("when") }
-                    ?.plus(" — press to clear")
-                    ?: ("None recorded · last step: " +
-                        (com.openlauncher.app.util.CrashLog.lastStep(context)?.trim()
-                            ?: "none")),
+                label    = "Diagnostic",
+                sublabel = "Unit verification (verif-v2), live values, probes, dumps, last crash",
                 icon     = Icons.Default.BugReport,
                 accent   = accent,
-                onClick  = {
-                    com.openlauncher.app.util.CrashLog.clear(context)
-                    lastCrash = null
-                }
-            )
-
-            SettingsDivider()
-
-            SettingsButton(
-                label    = "Head Unit Diagnostics",
-                sublabel = "Screen metrics, sensors, vendor packages",
-                icon     = Icons.Default.Info,
-                accent   = accent,
-                onClick  = { showDiagnostics = true }
+                onClick  = onOpenDiagnostic
             )
         }
 
@@ -1381,18 +1196,6 @@ fun SettingsScreen(
             onConfirm    = { onReset(); showResetDialog = false },
             onDismiss    = { showResetDialog = false }
         )
-    }
-
-    if (showSyuLive) {
-        syuProbe?.let { probe ->
-            com.openlauncher.app.ui.components.SyuLiveDialog(
-                probe = probe, accent = accent, onDismiss = { showSyuLive = false }
-            )
-        }
-    }
-
-    if (showDiagnostics) {
-        DiagnosticsDialog(accent = accent, onDismiss = { showDiagnostics = false })
     }
 
     if (showObdPicker) {
