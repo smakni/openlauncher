@@ -36,10 +36,11 @@ import java.util.concurrent.CopyOnWriteArrayList
  *   the value it holds right away; with 0 a value that never changes (outside
  *   temperature on a parked car) never arrives. [REGISTER_FLAG] is the only
  *   value ever passed.
- * - **Read-only.** There is no `cmd()` here, on any module. Sending a command is
- *   not something this class can do, so no caller can do it by mistake —
- *   in particular nothing can reach C_CANBUS_FRAME_TO_MCU (1008/1012/1013),
- *   which writes onto the vehicle's own bus. See [ForbiddenCanbusCommands].
+ * - **Commands only where the policy allows.** [cmd] is the one path to
+ *   `IRemoteModule.cmd`, and [SyuCommandPolicy] lets through the Bluetooth
+ *   module (2) and the microphone setting of MAIN (0) — nothing on module 7, so
+ *   nothing can reach C_CANBUS_FRAME_TO_MCU (1008/1012/1013), which writes onto
+ *   the vehicle's own bus. See [ForbiddenCanbusCommands].
  * - **No `get()` on module 7.** It answers nothing on CANBUS; [get] refuses it
  *   without making the call.
  *
@@ -55,6 +56,23 @@ class SyuBridge private constructor(private val app: Context) {
         data class Connected(val action: String, val sinceMs: Long, val descriptor: String?) : Link
         data class Waiting(val reason: String, val retryInMs: Long) : Link
     }
+
+    /** What [cmd] did with a command. */
+    sealed interface CmdOutcome {
+        /** Handed to the bridge thread, which sends it if the link is still up. */
+        data object Queued : CmdOutcome
+        data class Refused(val reason: String) : CmdOutcome
+    }
+
+    /** One command, as kept for the diagnostic screen. */
+    data class SentCommand(
+        val atMs: Long,
+        val module: Int,
+        val code: Int,
+        val ints: List<Int>,
+        val strings: List<String>,
+        val result: String
+    )
 
     /** What happened to one `register()` call. */
     sealed interface RegisterOutcome {
@@ -225,6 +243,57 @@ class SyuBridge private constructor(private val app: Context) {
         } catch (e: Exception) {
             RegisterOutcome.Refused("${e.javaClass.simpleName}: ${e.message}")
         }
+
+    // ── Commands ──────────────────────────────────────────────────────────────
+
+    private val _commands = MutableStateFlow<List<SentCommand>>(emptyList())
+    /** The last [COMMAND_LOG_SIZE] commands and what came of them, newest last. */
+    val commands: StateFlow<List<SentCommand>> = _commands
+
+    /**
+     * Sends `cmd(code, ints, [], strs)` to [module], if [SyuCommandPolicy] allows it.
+     *
+     * The only call to `IRemoteModule.cmd` in the app. Refused at once when the
+     * policy says no (module 7 always) or when the service is not linked; otherwise
+     * sent on the bridge thread, so a tap never waits on a binder call.
+     */
+    fun cmd(
+        module: Int,
+        code: Int,
+        ints: IntArray = IntArray(0),
+        strings: Array<String> = emptyArray()
+    ): CmdOutcome {
+        SyuCommandPolicy.check(module, code)?.let { reason ->
+            log(module, code, ints, strings, "refusée : $reason")
+            return CmdOutcome.Refused(reason)
+        }
+        if (toolkit == null) {
+            log(module, code, ints, strings, "refusée : service non lié")
+            return CmdOutcome.Refused("service non lié")
+        }
+        handler.post {
+            val remote = module(module)
+            val result = when {
+                toolkit == null -> "perdue : service non lié"
+                remote == null -> "perdue : getRemoteModule($module) = null"
+                else -> try {
+                    remote.cmd(code, ints, FloatArray(0), strings)
+                    "envoyée"
+                } catch (e: Exception) {
+                    "erreur ${e.javaClass.simpleName}: ${e.message}"
+                }
+            }
+            log(module, code, ints, strings, result)
+        }
+        return CmdOutcome.Queued
+    }
+
+    private fun log(module: Int, code: Int, ints: IntArray, strings: Array<String>, result: String) {
+        val entry = SentCommand(System.currentTimeMillis(), module, code, ints.toList(), strings.toList(), result)
+        synchronized(_commands) {
+            _commands.value = (_commands.value + entry).takeLast(COMMAND_LOG_SIZE)
+        }
+    }
 
     // ── Reads ─────────────────────────────────────────────────────────────────
 
@@ -402,6 +471,8 @@ class SyuBridge private constructor(private val app: Context) {
 
         /** "Push what you hold now". The only flag this app ever registers with. */
         const val REGISTER_FLAG = 1
+
+        private const val COMMAND_LOG_SIZE = 40
 
         private const val CONNECT_TIMEOUT_MS = 6_000L
         private const val RECONNECT_GRACE_MS = 8_000L

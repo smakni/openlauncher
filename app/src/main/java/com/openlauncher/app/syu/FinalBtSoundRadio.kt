@@ -44,6 +44,62 @@ object FinalBt {
     const val U_UPDATE_PROGRESS = 36
     const val U_BT_MIC_MUTE = 49
 
+    // ── Commands: getRemoteModule(2).cmd(C_…, ints, floats, strs) ──────────────
+    // From the vendor's FinalBt (reverse 2026-12-25 section 7, and
+    // vasyl91/FYT-Launcher-Mod com/syu/ipc/FinalBt.java for 5, 8, 9, 11, 12, 16–18).
+    const val C_BTAV_PREV = 0
+    const val C_BTAV_NEXT = 1
+    const val C_BTAV_PLAYPAUSE = 2
+    const val C_BTAV_PAUSE = 3
+    const val C_BTAV_STOP = 4
+    const val C_QUERY_PAIR = 5
+    /** One DTMF digit during a call: ints[0] = the key (0–9, '*', '#' as their char code). */
+    const val C_KEY = 6
+    /** Number in strs[0]. */
+    const val C_DIAL = 7
+    const val C_REDIAL = 8
+    /** Answer a ringing call. */
+    const val C_PICKUP = 9
+    const val C_HANG = 10
+    const val C_REJECT_RING = 11
+    const val C_NUMBER = 12
+    const val C_LINK_CUT = 13
+    /** Call audio: on the head unit (car) or on the phone. */
+    const val C_HFP = 14
+    const val C_CLEAR = 15
+    const val C_DISCOVER = 20
+    const val C_MIC_VOL = 22
+    const val C_MIC_LEVEL = 23
+    /** Connect a paired or found device: its address in strs[0]. */
+    const val C_CONNECT_DEVICE = 24
+    /** PBAP: phone book download. */
+    const val C_DOWNLOAD_BOOK = 26
+    const val C_BTAV_PLAY = 27
+    /** Auto-answer, a setting (ints[0] 0/1) — not "answer now", that is [C_PICKUP]. */
+    const val C_AUTOPICK = 28
+    const val C_BT_POWER_ON = 29
+    const val C_BT_DIAL_RECORD = 35
+    const val C_BT_RING_RECORD = 36
+    const val C_BT_HANG_RECORD = 37
+    const val C_BT_MIC_MUTE = 50
+
+    /** Values of [U_PBAP_STATE]. */
+    const val PBAP_DISCONNECTED = 0
+    const val PBAP_CONNECTED = 1
+    const val PBAP_LOAD = 2
+    const val PBAP_RECORD_CONNECTED = 3
+    const val PBAP_RECORD_LOAD = 4
+
+    val COMMAND_NAMES: Map<Int, String> = linkedMapOf(
+        0 to "C_BTAV_PREV", 1 to "C_BTAV_NEXT", 2 to "C_BTAV_PLAYPAUSE", 3 to "C_BTAV_PAUSE",
+        4 to "C_BTAV_STOP", 5 to "C_QUERY_PAIR", 6 to "C_KEY", 7 to "C_DIAL", 8 to "C_REDIAL",
+        9 to "C_PICKUP", 10 to "C_HANG", 11 to "C_REJECT_RING", 12 to "C_NUMBER",
+        13 to "C_LINK_CUT", 14 to "C_HFP", 15 to "C_CLEAR", 20 to "C_DISCOVER",
+        22 to "C_MIC_VOL", 23 to "C_MIC_LEVEL", 24 to "C_CONNECT_DEVICE", 26 to "C_DOWNLOAD_BOOK",
+        27 to "C_BTAV_PLAY", 28 to "C_AUTOPICK", 29 to "C_BT_POWER_ON", 35 to "C_BT_DIAL_RECORD",
+        36 to "C_BT_RING_RECORD", 37 to "C_BT_HANG_RECORD", 50 to "C_BT_MIC_MUTE"
+    )
+
     /** Values of [U_PHONE_STATE]. */
     const val PHONE_DISCONNECTED = 0
     const val PHONE_LINK = 1
@@ -116,6 +172,10 @@ object FinalSound {
     const val U_LOUD = 11
     /** Current audio source ("sound bank"): SB_RADIO 0, SB_BTAV 3, SB_PLAYER 6, SB_NAVI 7… */
     const val U_SB = 12
+    const val SB_BTPHONE = 2
+    const val SB_BTAV = 3
+    /** The car's own phone audio (vendor FinalSound.SB_CAR_BTPHONE). */
+    const val SB_CAR_BTPHONE = 9
     const val U_AMP = 13
     const val U_NAVI_MIX = 14
     const val U_NON_NAVI_MIX_PERCENT = 15

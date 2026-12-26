@@ -14,13 +14,14 @@ states, and every diagnostic tool.
 | Automatic reconnection | Binder death, lost or dead binding → new bind; every open `Subscription` is registered again |
 | `register(cb, id, 1)` always | `SyuBridge.REGISTER_FLAG`, the only flag ever passed |
 | No `get()` on module 7 | `SyuBridge.get()` returns `NotAsked` for CANBUS without calling it |
-| No `cmd()` at all | The bridge has no command method; nothing in the app can send one. `C_CANBUS_FRAME_TO_MCU` (1008/1012/1013) writes on the vehicle bus — `ForbiddenCanbusCommands` lists them |
+| `cmd()` only where allowed | `SyuBridge.cmd()` is the one path to `IRemoteModule.cmd`; `SyuCommandPolicy` lets through module 2 (BT, user taps) and MAIN `C_MIC_TYPE` 71 (after a confirmation). **Nothing on module 7**: `C_CANBUS_FRAME_TO_MCU` (1008/1012/1013) writes on the vehicle bus — `ForbiddenCanbusCommands` lists them. The last 40 commands and their result are kept (`bridge.commands`) |
 
 ## Layout
 
 ```
 syu/
-  SyuBridge.kt          bind, reconnect, subscriptions, get()
+  SyuBridge.kt          bind, reconnect, subscriptions, get(), cmd() behind the policy
+  SyuCommandPolicy.kt   which cmd() may be sent: module 2, MAIN C_MIC_TYPE, never module 7
   SyuGet.kt             get() decoded by hand: refused / accepted without value / value (+ raw bytes)
   SyuValue.kt           (ints, floats, strings) payload + SyuListener
   FinalMainCanbus.kt    SyuModule codes, FinalMain U_ codes, FinalCanbus U_ codes (from the reverse)
@@ -31,7 +32,7 @@ syu/
     SyuModuleClient.kt  base: subscribe ids, keep raw payloads, fold into a typed StateFlow
     MainClient.kt       module 0: reverse, illumination, ACC, battery, camera, mic, radar
     RadioClient.kt      module 1
-    BtClient.kt         module 2: phone state, HFP, A2DP, names, ID3
+    BtClient.kt         module 2: phone state, calls, A2DP/ID3, pairing, PBAP — see docs/bluetooth.md
     SoundClient.kt      module 4: volume (U_VOL 2), mute, source
     CanbusClient.kt     module 7: engine, speed, gear, outside temp, fuel, lights (ex CanVehicleReader)
 viewmodel/

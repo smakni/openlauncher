@@ -44,6 +44,20 @@ object SyuModule {
 
 /** MAIN (module 0) update/read codes, from the vendor's FinalMain (reverse 2026-12-25). */
 object FinalMain {
+    /**
+     * C_MIC_TYPE (command 71 of MAIN, from this unit's own FinalMain in the reverse).
+     * Read back through [U_MIC_TYPE] (107). What each value selects is NOT in any
+     * source we have: the vendor launcher sources carry no C_MIC_TYPE at all. The
+     * only command of module 0 this app may send (see SyuCommandPolicy).
+     */
+    const val C_MIC_TYPE = 71
+
+    /** Source ids (U_APP_ID / FinalMain.APP_ID_*), vasyl91/FYT-Launcher-Mod. */
+    const val APP_ID_BTPHONE = 2
+    const val APP_ID_BTAV = 3
+    /** The car's own (factory) phone, shown by the canbus app while U_CAR_BT_ON is 1. */
+    const val APP_ID_CAR_BTPHONE = 12
+
     const val U_APP_ID = 0
     const val U_MCU_ON = 1
     const val U_STANDBY = 2
@@ -433,8 +447,9 @@ object FinalCanbus {
  * What this layer never sends to the CANBUS module.
  *
  * Listed so the reason is next to the numbers: these push a raw frame through the
- * MCU onto the vehicle's own bus. [SyuBridge] exposes no `cmd()` at all, so they
- * cannot be sent from here; the list exists for reviewers and for the report.
+ * MCU onto the vehicle's own bus. [SyuCommandPolicy] refuses every command on
+ * module 7, so they cannot be sent from here; the list exists for reviewers and
+ * for the report.
  */
 object ForbiddenCanbusCommands {
     const val C_CANBUS_FRAME_TO_MCU = 1008

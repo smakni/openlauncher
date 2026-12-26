@@ -37,8 +37,8 @@ private const val REMEMBERED_TEMP_MAX_AGE_MS = 3L * 60 * 60 * 1000
  * [SyuBridge], and the optional OBD dongle.
  *
  * Split out of LauncherViewModel, which keeps settings, layout, apps, media,
- * weather and map. The Bluetooth and camera work builds on the [main], [bt] and
- * [sound] states exposed here.
+ * weather and map. The phone (screen, widget, call overlay) uses [bt] and
+ * [phone]; the microphone setting uses [main] and [setMicType].
  */
 class VehicleViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -61,6 +61,21 @@ class VehicleViewModel(application: Application) : AndroidViewModel(application)
     val radio: StateFlow<RadioClient.State> = radioClient.state
 
     val obdStatus: StateFlow<ObdStatus> = obdMgr.status
+
+    /**
+     * The head unit's Bluetooth phone: state in [bt], commands here (dial, answer,
+     * hang up, music keys, pairing, phone book). Every command is a user's tap.
+     */
+    val phone: BtClient get() = btClient
+
+    /** Payloads of the BT list events, for the phone screen's technical panel. */
+    val btRawLists get() = btClient.rawLists
+
+    /** The commands sent to the head unit, newest last (diagnostics). */
+    val commands get() = bridge.commands
+
+    /** C_MIC_TYPE (MAIN 71). Only after the user confirmed, see PhoneScreen. */
+    fun setMicType(value: Int) = mainClient.setMicType(value)
 
     /** Diagnostic tools, kept here so they survive the screen (the reverse camera covers it). */
     val verification = com.openlauncher.app.diagnostic.UnitVerification(application)

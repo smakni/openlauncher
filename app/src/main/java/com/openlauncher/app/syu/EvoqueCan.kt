@@ -42,6 +42,25 @@ object EvoqueCan {
     const val ID_CAR_VOLUME = 137
     const val ID_FUEL_WARNING = 163
 
+    // Factory-system ids of the same class (Callback_0450_ZHTD_BWM_CarUi in
+    // vasyl91/FYT-Launcher-Mod). A "CarUi" decoder keeps the car's own head unit
+    // alive behind the Android screen; these report what that system is doing,
+    // the factory phone included. Read only, NOT yet seen on this car: the
+    // Bluetooth note says what to measure. Names are the vendor's.
+    /** U_CAR_UI_STATE: which UI the screen shows (factory / Android), values to measure. */
+    const val ID_CAR_UI_STATE = 109
+    /** U_CAR_AUDIO_STATE: the factory system's audio source, values to measure. */
+    const val ID_CAR_AUDIO_STATE = 110
+    /** U_CAR_VOICE_STATE: factory voice / phone audio active, values to measure. */
+    const val ID_CAR_VOICE_STATE = 111
+    /** U_CAR_VOL_BT: factory Bluetooth (phone) volume. */
+    const val ID_CAR_VOL_BT = 118
+    /** U_CAR_STATE. */
+    const val ID_CAR_STATE = 136
+    /** U_CAR_BT_TIME_M / _S: duration of a call on the car's own phone. */
+    const val ID_CAR_BT_TIME_M = 159
+    const val ID_CAR_BT_TIME_S = 160
+
     /** The per-car range: every id the decoder class can declare. */
     const val PER_CAR_ID_COUNT = 256
 

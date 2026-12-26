@@ -52,6 +52,9 @@ abstract class SyuModuleClient<S>(
         subscription = null
     }
 
+    /** Changes the state from the client itself (clearing a list before a new download). */
+    protected fun updateState(block: (S) -> S) = _state.update(block)
+
     /** True when the value is a non-zero first int, null when there is no int. */
     protected fun SyuValue.flag(): Boolean? = int?.let { it != 0 }
 }

@@ -49,6 +49,12 @@ class CanbusClient(bridge: SyuBridge) :
         val tempSensorPresent: Boolean? = null,
         /** Common block: U_CAR_BT_ON (1015). */
         val carBtOn: Int? = null,
+        /** 0450 factory-system ids (109, 110, 111, 159/160), raw; see EvoqueCan. */
+        val carUiState: Int? = null,
+        val carAudioState: Int? = null,
+        val carVoiceState: Int? = null,
+        val carCallMinutes: Int? = null,
+        val carCallSeconds: Int? = null,
         /** Common block speed / engine speed (1031 / 1032), used only as a fallback. */
         val commonSpeed: Int? = null,
         val commonEngine: Int? = null
@@ -76,6 +82,11 @@ class CanbusClient(bridge: SyuBridge) :
             EvoqueCan.ID_INDICATOR_R -> state.copy(indicatorRight = v != 0)
             FinalCanbus.U_EXIST_TEMP_OUT -> state.copy(tempSensorPresent = v != 0)
             FinalCanbus.U_CAR_BT_ON -> state.copy(carBtOn = v)
+            EvoqueCan.ID_CAR_UI_STATE -> state.copy(carUiState = v)
+            EvoqueCan.ID_CAR_AUDIO_STATE -> state.copy(carAudioState = v)
+            EvoqueCan.ID_CAR_VOICE_STATE -> state.copy(carVoiceState = v)
+            EvoqueCan.ID_CAR_BT_TIME_M -> state.copy(carCallMinutes = v)
+            EvoqueCan.ID_CAR_BT_TIME_S -> state.copy(carCallSeconds = v)
             FinalCanbus.U_CUR_SPEED -> state.copy(commonSpeed = v)
             FinalCanbus.U_ENGINE_SPEED -> state.copy(commonEngine = v)
             else -> state

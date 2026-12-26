@@ -415,7 +415,14 @@ class UnitVerification(context: Context) {
             Watch(SyuModule.MAIN, FinalMain.U_CAMERA_AHD_ENABLE, "MAIN U_CAMERA_AHD_ENABLE", "caméra AHD/CVBS"),
             Watch(SyuModule.MAIN, FinalMain.U_MIC_TYPE, "MAIN U_MIC_TYPE", "micro"),
             Watch(SyuModule.CANBUS, FinalCanbus.U_CAR_BT_ON, "CANBUS U_CAR_BT_ON", "BT d'origine"),
+            Watch(SyuModule.CANBUS, EvoqueCan.ID_CAR_UI_STATE, "CANBUS id 109 U_CAR_UI_STATE (0450)", "écran d'origine ?"),
+            Watch(SyuModule.CANBUS, EvoqueCan.ID_CAR_AUDIO_STATE, "CANBUS id 110 U_CAR_AUDIO_STATE (0450)", "source d'origine ?"),
+            Watch(SyuModule.CANBUS, EvoqueCan.ID_CAR_VOICE_STATE, "CANBUS id 111 U_CAR_VOICE_STATE (0450)", "appel d'origine ?"),
+            Watch(SyuModule.CANBUS, EvoqueCan.ID_CAR_BT_TIME_M, "CANBUS id 159 U_CAR_BT_TIME_M (0450)", "durée appel d'origine"),
+            Watch(SyuModule.CANBUS, EvoqueCan.ID_CAR_BT_TIME_S, "CANBUS id 160 U_CAR_BT_TIME_S (0450)", "durée appel d'origine"),
+            Watch(SyuModule.MAIN, FinalMain.U_APP_ID, "MAIN U_APP_ID", "source (12 = tél. voiture ?)"),
             Watch(SyuModule.BT, FinalBt.U_PHONE_STATE, "BT U_PHONE_STATE", "téléphone"),
+            Watch(SyuModule.BT, FinalBt.U_MIC_LEVEL, "BT U_MIC_LEVEL", "micro"),
             Watch(SyuModule.BT, FinalBt.U_HFP, "BT U_HFP", "téléphone"),
             Watch(SyuModule.BT, FinalBt.U_A2DP_SINK_STATE, "BT U_A2DP_SINK_STATE", "musique BT"),
             Watch(SyuModule.SOUND, FinalSound.U_VOL, "SOUND U_VOL", "repère (marche déjà)")
@@ -457,6 +464,12 @@ class UnitVerification(context: Context) {
                 "Appel (facultatif)",
                 "À l'arrêt uniquement : appelez un numéro depuis le téléphone, attendez que ça sonne, " +
                     "raccrochez. Sinon passez directement à la suite."
+            ),
+            Step(
+                "Appel par le Bluetooth de la VOITURE (facultatif)",
+                "Déconnectez le téléphone de l'autoradio. Connectez-le au Bluetooth d'origine de la " +
+                    "voiture (comme d'habitude), passez un appel avec le bouton du volant, parlez " +
+                    "15 secondes, raccrochez avec le volant. Sinon passez."
             )
         )
     }

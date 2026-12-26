@@ -77,6 +77,7 @@ class SettingsRepository(private val context: Context) {
         val SHOW_VEHICLE          = booleanPreferencesKey("show_vehicle")
         val SHOW_TEMPERATURE      = booleanPreferencesKey("show_temperature")
         val SHOW_FUEL             = booleanPreferencesKey("show_fuel")
+        val SHOW_PHONE            = booleanPreferencesKey("show_phone")
         val FUEL_TANK_LITRES      = intPreferencesKey("fuel_tank_litres")
         val LAST_AMBIENT_TEMP     = floatPreferencesKey("last_ambient_temp")
         val LAST_AMBIENT_TEMP_AT  = longPreferencesKey("last_ambient_temp_at")
@@ -179,6 +180,7 @@ class SettingsRepository(private val context: Context) {
                 showVehicle      = prefs[Keys.SHOW_VEHICLE] ?: defaults.showVehicle,
                 showTemperature  = prefs[Keys.SHOW_TEMPERATURE] ?: defaults.showTemperature,
                 showFuel         = prefs[Keys.SHOW_FUEL] ?: defaults.showFuel,
+                showPhone        = prefs[Keys.SHOW_PHONE] ?: defaults.showPhone,
                 fuelTankLitres   = prefs[Keys.FUEL_TANK_LITRES] ?: defaults.fuelTankLitres,
                 lastAmbientTempC = prefs[Keys.LAST_AMBIENT_TEMP] ?: defaults.lastAmbientTempC,
                 lastAmbientTempAtMs = prefs[Keys.LAST_AMBIENT_TEMP_AT]
@@ -259,6 +261,7 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.SHOW_VEHICLE]        = s.showVehicle
             prefs[Keys.SHOW_TEMPERATURE]    = s.showTemperature
             prefs[Keys.SHOW_FUEL]           = s.showFuel
+            prefs[Keys.SHOW_PHONE]          = s.showPhone
             prefs[Keys.FUEL_TANK_LITRES]    = s.fuelTankLitres
             prefs[Keys.LAST_AMBIENT_TEMP]   = s.lastAmbientTempC
             prefs[Keys.LAST_AMBIENT_TEMP_AT] = s.lastAmbientTempAtMs

@@ -78,6 +78,7 @@ object WidgetLayoutEditor {
                 "VEHICLE"     -> copy(showVehicle = true)
                 "TEMPERATURE" -> copy(showTemperature = true)
                 "FUEL"        -> copy(showFuel = true)
+                "PHONE"       -> copy(showPhone = true)
                 "MAP"         -> copy(showMap = true)
                 else          -> this
             }
@@ -113,6 +114,7 @@ object WidgetLayoutEditor {
                 "VEHICLE"     -> copy(showVehicle = false)
                 "TEMPERATURE" -> copy(showTemperature = false)
                 "FUEL"        -> copy(showFuel = false)
+                "PHONE"       -> copy(showPhone = false)
                 "MAP"         -> copy(showMap = false)
                 else          -> this
             }

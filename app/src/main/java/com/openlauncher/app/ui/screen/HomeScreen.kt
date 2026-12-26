@@ -69,7 +69,8 @@ private val ALL_WIDGET_TYPES = listOf(
     WidgetTypeInfo("VEHICLE",     "VEHICLE",     Icons.Default.DirectionsCar, "Live engine data (OBD-II)"),
     WidgetTypeInfo("TEMPERATURE", "OUTSIDE",     Icons.Default.Thermostat,    "Outside temperature, from CAN"),
     WidgetTypeInfo("FUEL",        "FUEL",        Icons.Default.LocalGasStation, "Fuel remaining"),
-    WidgetTypeInfo("MAP",         "MAP",         Icons.Default.Map,           "Position on an OpenStreetMap view")
+    WidgetTypeInfo("MAP",         "MAP",         Icons.Default.Map,           "Position on an OpenStreetMap view"),
+    WidgetTypeInfo("PHONE",       "PHONE",       Icons.Default.Phone,         "Bluetooth phone: calls, contacts")
 )
 
 private fun canAddWidget(settings: com.openlauncher.app.data.AppSettings): Boolean {
@@ -86,6 +87,7 @@ private fun canAddWidget(settings: com.openlauncher.app.data.AppSettings): Boole
         if (settings.showVehicle) add("VEHICLE")
         if (settings.showTemperature) add("TEMPERATURE")
         if (settings.showFuel) add("FUEL")
+        if (settings.showPhone) add("PHONE")
         if (settings.showMap) add("MAP")
     }
     val activeWidgets = settings.widgetLayout.filter { it.enabled && it.id in visibleIds }
@@ -143,6 +145,9 @@ fun HomeScreen(
     onRadioSwitchAm: () -> Unit = {},
     onRadioTune: (band: String, freq: Float) -> Unit = { _, _ -> },
     onAssignRadio: () -> Unit = {},
+    phone: com.openlauncher.app.syu.client.BtClient.State = com.openlauncher.app.syu.client.BtClient.State(),
+    onOpenPhone: () -> Unit = {},
+    onPhoneRedial: () -> Unit = {},
     mapStyleUri: String = "",
     hasMapData: Boolean = false,
     vehicle: com.openlauncher.app.model.VehicleState = com.openlauncher.app.model.VehicleState(),
@@ -264,7 +269,9 @@ fun HomeScreen(
                 if (settings.showVehicle) add("VEHICLE")
                 if (settings.showTemperature) add("TEMPERATURE")
                 if (settings.showFuel) add("FUEL")
+                if (settings.showPhone) add("PHONE")
         if (settings.showFuel) add("FUEL")
+        if (settings.showPhone) add("PHONE")
                 if (settings.showMap) add("MAP")
             }
 
@@ -347,6 +354,7 @@ fun HomeScreen(
                     // so a corner label here would only repeat it.
                     "TEMPERATURE" -> ""
                     "FUEL"        -> ""
+                    "PHONE"       -> ""
                     else          -> w.id
                 }
 
@@ -531,6 +539,14 @@ fun HomeScreen(
                             accent    = accent,
                             metric    = settings.unitSystem.name == "METRIC",
                             isDayMode = isDayMode,
+                            modifier  = Modifier.fillMaxSize()
+                        )
+                        "PHONE" -> PhoneWidget(
+                            bt        = phone,
+                            accent    = accent,
+                            isDayMode = isDayMode,
+                            onOpen    = onOpenPhone,
+                            onRedial  = onPhoneRedial,
                             modifier  = Modifier.fillMaxSize()
                         )
                         "FUEL" -> FuelWidget(
@@ -932,6 +948,7 @@ private fun WidgetLibraryDialog(
         if (settings.showVehicle) add("VEHICLE")
         if (settings.showTemperature) add("TEMPERATURE")
         if (settings.showFuel) add("FUEL")
+        if (settings.showPhone) add("PHONE")
         if (settings.showMap) add("MAP")
     }
     val canAdd = canAddWidget(settings)

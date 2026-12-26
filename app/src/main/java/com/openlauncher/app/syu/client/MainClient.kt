@@ -59,6 +59,14 @@ class MainClient(bridge: SyuBridge) :
         }
     }
 
+    /**
+     * C_MIC_TYPE (MAIN 71) — the only MAIN command the app may send
+     * (SyuCommandPolicy). Called from the microphone setting, after the user has
+     * confirmed; what each value selects is still to be measured on the car.
+     */
+    fun setMicType(value: Int): SyuBridge.CmdOutcome =
+        bridge.cmd(SyuModule.MAIN, FinalMain.C_MIC_TYPE, intArrayOf(value))
+
     companion object {
         val RADAR_IDS: Set<Int> = (FinalMain.U_RADAR_FL..FinalMain.U_RADAR_RR).toSet() +
             (FinalMain.U_RADAR_RSF..FinalMain.U_RADAR_LSB).toSet()
