@@ -127,7 +127,9 @@ class SyuBridge private constructor(private val app: Context) {
     fun subscribe(module: Int, ids: Collection<Int>, listener: SyuListener): Subscription {
         val sub = Subscription(module, ids.distinct(), listener)
         subscriptions += sub
-        handler.post { if (toolkit != null && !sub.closed) registerAll(sub) }
+        // Skipped when onConnected already registered it in the meantime:
+        // registering twice would leave a callback nothing ever unregisters.
+        handler.post { if (toolkit != null && !sub.closed && sub.registeredOn == null) registerAll(sub) }
         return sub
     }
 
