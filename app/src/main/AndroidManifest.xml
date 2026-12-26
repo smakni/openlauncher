@@ -49,6 +49,9 @@
 
     <!-- Required on API 30+ so PackageManager returns ALL launcher apps -->
     <queries>
+        <!-- The vendor service SyuBridge binds to. Android 10 does not filter
+             package visibility, but a newer ROM would hide it without this. -->
+        <package android:name="com.syu.ms" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
