@@ -29,10 +29,12 @@ import com.openlauncher.app.ui.screen.*
 import com.openlauncher.app.ui.theme.OpenLauncherTheme
 import com.openlauncher.app.ui.theme.accentFor
 import com.openlauncher.app.viewmodel.LauncherViewModel
+import com.openlauncher.app.viewmodel.VehicleViewModel
 
 class MainActivity : ComponentActivity() {
 
     private val vm: LauncherViewModel by viewModels()
+    private val vehicleVm: VehicleViewModel by viewModels()
 
     private val locationPermissions = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -73,7 +75,7 @@ class MainActivity : ComponentActivity() {
             val nowPlaying  by vm.nowPlaying.collectAsStateWithLifecycle()
             val weather     by vm.weather.collectAsStateWithLifecycle()
             val location    by vm.location.collectAsStateWithLifecycle()
-            val obdStatus   by vm.obdStatus.collectAsStateWithLifecycle()
+            val obdStatus   by vehicleVm.obdStatus.collectAsStateWithLifecycle()
             val mapDownload by vm.mapDownload.collectAsStateWithLifecycle()
             // Resolving the style writes a file, so it is keyed on the settings
             // that change it rather than run on every recomposition. Both keys
@@ -82,7 +84,7 @@ class MainActivity : ComponentActivity() {
             val hasMapData = remember(settings.pmtilesUrl, settings.tileUrlTemplate) {
                 vm.hasMapData()
             }
-            val vehicle     by vm.vehicle.collectAsStateWithLifecycle()
+            val vehicle     by vehicleVm.vehicle.collectAsStateWithLifecycle()
             val bearing     by vm.compassBearing.collectAsStateWithLifecycle()
             val isWifi      by vm.isWifi.collectAsStateWithLifecycle()
             val isData      by vm.isData.collectAsStateWithLifecycle()
@@ -294,10 +296,17 @@ class MainActivity : ComponentActivity() {
                                         onUpdate  = { block -> vm.updateSettings(block) },
                                         onReset   = { vm.resetSettings() },
                                         obdStatus = obdStatus,
-                                        pairedObdAdapters = { vm.pairedObdAdapters() },
+                                        pairedObdAdapters = { vehicleVm.pairedObdAdapters() },
                                         mapDownload = mapDownload,
                                         onDownloadMap = { vm.downloadMapAroundMe() },
-                                        onClearMaps = { vm.clearDownloadedMaps() }
+                                        onClearMaps = { vm.clearDownloadedMaps() },
+                                        onOpenDiagnostic = { vm.navigate(NavDestination.DIAGNOSTIC) }
+                                    )
+
+                                    NavDestination.DIAGNOSTIC -> com.openlauncher.app.ui.screen.DiagnosticScreen(
+                                        vehicleVm = vehicleVm,
+                                        accent    = accent,
+                                        onBack    = { vm.navigate(NavDestination.SETTINGS) }
                                     )
                                 }
                             }

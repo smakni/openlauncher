@@ -30,8 +30,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.openlauncher.app.util.SyuProbe
-import com.openlauncher.app.util.VendorIds
+import com.openlauncher.app.diagnostic.SyuProbe
+import com.openlauncher.app.syu.SyuLabels
 import kotlinx.coroutines.delay
 
 /**
@@ -104,7 +104,7 @@ fun SyuLiveDialog(probe: SyuProbe, accent: Color, onDismiss: () -> Unit) {
                 // sending it at all", and an id that never appears is as much an
                 // answer as one that does.
                 val live by probe.live.collectAsState()
-                val known = live.filter { VendorIds.label(it.module, it.id) != null }
+                val known = live.filter { SyuLabels.label(it.module, it.id) != null }
                 if (known.isNotEmpty()) {
                     Text(
                         "NAMED SIGNALS",
@@ -115,7 +115,7 @@ fun SyuLiveDialog(probe: SyuProbe, accent: Color, onDismiss: () -> Unit) {
                     known.forEach { reading ->
                         Row(modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                VendorIds.label(reading.module, reading.id).orEmpty(),
+                                SyuLabels.label(reading.module, reading.id).orEmpty(),
                                 fontSize = 11.sp,
                                 color = accent,
                                 modifier = Modifier.fillMaxWidth(0.5f)
@@ -171,7 +171,7 @@ fun SyuLiveDialog(probe: SyuProbe, accent: Color, onDismiss: () -> Unit) {
                     // A capture used to end with a number and the meaning left to
                     // be worked out; now the meaning is printed and only
                     // confirmation is owed.
-                    VendorIds.label(reading.module, reading.id)?.let { name ->
+                    SyuLabels.label(reading.module, reading.id)?.let { name ->
                         Text(
                             "      └ $name",
                             fontSize = 9.sp,

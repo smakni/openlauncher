@@ -1,4 +1,4 @@
-package com.openlauncher.app.util
+package com.openlauncher.app.syu
 
 /**
  * What each data id means on this unit's decoder.
@@ -17,10 +17,40 @@ package com.openlauncher.app.util
  * signal is populated depends on the car, and an id the decoder never sends
  * looks identical to one read wrongly.
  */
-object VendorIds {
+object EvoqueCan {
 
     /** The toolkit module these belong to. */
-    const val CANBUS_MODULE = 7
+    const val CANBUS_MODULE = SyuModule.CANBUS
+
+    // Per-car ids of Callback_0450_ZHTD_BWM_CarUi, as validated on the Evoque
+    // (docs/vehicle-data.md). They shadow FinalCanbus below 256: id 101 is the
+    // right indicator here while FinalCanbus calls it U_CAR_BACKCAR, which is
+    // exactly what the unit verification is there to settle.
+    const val ID_DIPPED = 98
+    const val ID_MAIN_BEAM = 99
+    const val ID_INDICATOR_L = 100
+    const val ID_INDICATOR_R = 101
+    const val ID_SEATBELT = 102
+    const val ID_FOOT_BRAKE = 103
+    const val ID_HANDBRAKE = 104
+    const val ID_SPEED = 105
+    const val ID_FUEL = 106
+    const val ID_ENGINE = 107
+    const val ID_MILEAGE = 108
+    const val ID_OUTSIDE_TEMP = 123
+    const val ID_GEAR = 131
+    const val ID_CAR_VOLUME = 137
+    const val ID_FUEL_WARNING = 163
+
+    /** The per-car range: every id the decoder class can declare. */
+    const val PER_CAR_ID_COUNT = 256
+
+    /**
+     * The block common to every CAN box, above the per-car ids. Documented to
+     * 1036 by an independent implementation; the vendor sizes its array at 1200.
+     */
+    const val COMMON_ID_FIRST = 1000
+    const val COMMON_ID_LAST = 1099
 
     /**
      * Signals worth showing, in the order they are worth reading.
@@ -35,7 +65,7 @@ object VendorIds {
         Signal(131, "Gear", "P/R/N/D"),
         // The decoder declares a volume id and this car does not send it: it
         // never appeared while every neighbouring id did. The head unit's own
-        // volume lives on the sound module instead — see SOUND_SIGNALS.
+        // volume lives on the sound module instead — see FinalSound.U_VOL.
         Signal(137, "Volume (not sent by this car)", ""),
         Signal(123, "Outside temp", "°C"),
         Signal(106, "Fuel remaining", ""),
@@ -57,55 +87,10 @@ object VendorIds {
         Signal(172, "Land Rover LVDS type", "")
     )
 
-    /** The toolkit module carrying the head unit's own audio state. */
-    const val SOUND_MODULE = 4
-
-    /**
-     * Sound-module signals, named from the vendor's own FinalSound.
-     *
-     * The volume was a guess before — a value on module 4 that sat where a
-     * volume would and moved in the right range. It is now a name:
-     * U_VOL = 2. The guess happened to be right, which is luck rather than
-     * method, and the constant is what makes it a fact.
-     */
-    val SOUND_SIGNALS: List<Signal> = listOf(
-        Signal(2, "Volume", ""),
-        Signal(3, "Mute", ""),
-        Signal(12, "Audio source", ""),
-        Signal(10, "EQ mode", ""),
-        Signal(8, "Balance / fade", ""),
-        Signal(6, "Default volume", ""),
-        Signal(13, "Amplifier", ""),
-        Signal(11, "Loudness", "")
-    )
-
-    /**
-     * The unit's OBD module, which nothing here has ever opened.
-     *
-     * Undocumented: no constants for it ship in any source found, and the ids
-     * below are therefore a range to sweep rather than names to read. It is
-     * listed separately from the guessed signals of the past because sweeping a
-     * module to see what answers is a question, while naming its ids without a
-     * source would be an answer nobody has.
-     */
-    const val OBD_MODULE = 12
-    const val OBD_ID_COUNT = 64
-
     private val BY_ID: Map<Int, Signal> = SIGNALS.associateBy { it.id }
-    private val SOUND_BY_ID: Map<Int, Signal> = SOUND_SIGNALS.associateBy { it.id }
 
-    /**
-     * The name for an id, or null when it is not one of the known signals.
-     *
-     * Only the CAN module is answered for. The same number means something
-     * different on every other module, and a confident wrong label is worse than
-     * no label at all.
-     */
-    fun label(module: Int, id: Int): String? = when (module) {
-        CANBUS_MODULE -> BY_ID[id]?.name
-        SOUND_MODULE -> SOUND_BY_ID[id]?.name
-        else -> null
-    }
+    /** The Evoque name for a per-car id, or null when it is not one of the known signals. */
+    fun label(id: Int): String? = BY_ID[id]?.name
 
     /**
      * Outside temperature, in degrees.

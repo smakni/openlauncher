@@ -1,4 +1,4 @@
-package com.openlauncher.app.util
+package com.openlauncher.app.diagnostic
 
 import android.content.Context
 import java.io.File
