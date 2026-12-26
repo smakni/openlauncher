@@ -409,7 +409,8 @@ private fun TechnicalPanel(vehicleVm: VehicleViewModel, subColor: Color) {
     val mono: @Composable (String) -> Unit = { Text(it, color = subColor, fontSize = 12.sp, fontFamily = FontFamily.Monospace) }
     mono("Téléphone d'origine (CAN, lecture seule) : U_CAR_BT_ON=${canbus.carBtOn ?: "—"}  " +
         "109=${canbus.carUiState ?: "—"}  110=${canbus.carAudioState ?: "—"}  111=${canbus.carVoiceState ?: "—"}  " +
-        "appel=${canbus.carCallMinutes ?: "—"}:${canbus.carCallSeconds ?: "—"}  source MAIN=${main.appId ?: "—"}")
+        "appel=${canbus.carCallMinutes ?: "—"}:${canbus.carCallSeconds ?: "—"}  source MAIN=${main.appId ?: "—"}  " +
+        "U_ECARLINK_ON=${main.ecarlinkOn ?: "—"}")
     Spacer(Modifier.height(6.dp))
     mono("Listes reçues (id : payload) :")
     raw.takeLast(12).forEach { (id, v) -> mono("  ${FinalBt.NAMES[id] ?: id} : ${v.describe()}") }

@@ -45,6 +45,7 @@ class MediaListenerService : NotificationListenerService() {
         // Clear the static flow so the UI doesn't keep showing a dead session
         // (and pinning its album-art bitmap) after the service is killed
         _nowPlaying.value = null
+        _livePackages.value = emptySet()
         super.onDestroy()
     }
 
@@ -60,6 +61,12 @@ class MediaListenerService : NotificationListenerService() {
         } catch (_: SecurityException) {
             emptyList()
         }
+
+        // Which apps hold a live session (playing, paused or buffering): the
+        // phone overlay uses it to see that CarPlay / Android Auto is running.
+        _livePackages.value = sessions.filter {
+            it.playbackState?.state in LIVE_STATES
+        }.map { it.packageName }.toSet()
 
         val active = sessions.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
             ?: sessions.firstOrNull()
@@ -134,6 +141,15 @@ class MediaListenerService : NotificationListenerService() {
         private val _nowPlaying = MutableStateFlow<NowPlayingState?>(null)
         val nowPlaying: StateFlow<NowPlayingState?> = _nowPlaying
         val isConnected = MutableStateFlow(false)
+
+        private val _livePackages = MutableStateFlow<Set<String>>(emptySet())
+        /** Packages with a media session that is playing, paused or buffering. */
+        val livePackages: StateFlow<Set<String>> = _livePackages
+
+        private val LIVE_STATES = setOf(
+            PlaybackState.STATE_PLAYING, PlaybackState.STATE_PAUSED,
+            PlaybackState.STATE_BUFFERING, PlaybackState.STATE_CONNECTING
+        )
 
         @Volatile private var instance: MediaListenerService? = null
         fun requestRefresh() { instance?.refreshNowPlaying() }

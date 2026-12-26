@@ -33,6 +33,8 @@ class MainClient(bridge: SyuBridge) :
         val cameraVoltage: Int? = null,
         val cameraAhdEnable: Int? = null,
         val micType: Int? = null,
+        /** U_ECARLINK_ON (67): phone projection (CarLink) running — to confirm on the car. */
+        val ecarlinkOn: Int? = null,
         /** U_RADAR_* sensors that have answered, by id. */
         val radar: Map<Int, Int> = emptyMap()
     )
@@ -54,6 +56,7 @@ class MainClient(bridge: SyuBridge) :
             FinalMain.U_CAMERA_VOTAGE -> state.copy(cameraVoltage = v)
             FinalMain.U_CAMERA_AHD_ENABLE -> state.copy(cameraAhdEnable = v)
             FinalMain.U_MIC_TYPE -> state.copy(micType = v)
+            FinalMain.U_ECARLINK_ON -> state.copy(ecarlinkOn = v)
             in RADAR_IDS -> state.copy(radar = state.radar + (id to v))
             else -> state
         }
@@ -82,6 +85,7 @@ class MainClient(bridge: SyuBridge) :
             FinalMain.U_SIGNAL_ON,
             FinalMain.U_SIGNAL_NTSC_PAL,
             FinalMain.U_MIC_TYPE,
+            FinalMain.U_ECARLINK_ON,
             FinalMain.U_CAR_BATTERY_VATAGE,
             FinalMain.U_CAMERA_VOTAGE,
             FinalMain.U_CAMERA_AHD_ENABLE

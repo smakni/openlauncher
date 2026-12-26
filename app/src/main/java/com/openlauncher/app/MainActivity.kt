@@ -30,6 +30,8 @@ import com.openlauncher.app.syu.FinalMain
 import com.openlauncher.app.syu.FinalSound
 import com.openlauncher.app.ui.phone.CallOverlay
 import com.openlauncher.app.ui.phone.PhoneScreen
+import com.openlauncher.app.ui.phone.Projection
+import com.openlauncher.app.ui.phone.ProjectionCallBar
 import com.openlauncher.app.ui.components.Sidebar
 import com.openlauncher.app.ui.screen.*
 import com.openlauncher.app.ui.theme.OpenLauncherTheme
@@ -99,6 +101,18 @@ class MainActivity : ComponentActivity() {
             // source (or when nothing else is playing).
             val btMusic = bt.a2dpConnected && !bt.id3Title.isNullOrBlank() &&
                 (sound.source == FinalSound.SB_BTAV || mainUnit.appId == FinalMain.APP_ID_BTAV || nowPlaying == null)
+            // CarPlay / Android Auto running: calls belong to it, not to the
+            // launcher's overlay.
+            val livePackages by com.openlauncher.app.service.MediaListenerService.livePackages
+                .collectAsStateWithLifecycle()
+            val projecting = Projection.active(
+                livePackages, settings.carPlayPackage, settings.androidAutoPackage, mainUnit.ecarlinkOn
+            )
+            val projectionPackage = settings.carPlayPackage.ifBlank { null }
+                ?: livePackages.firstOrNull { it in Projection.packages(settings.carPlayPackage, settings.androidAutoPackage) }
+            // "Show here" lasts for one call only.
+            var showCallAnyway by remember { mutableStateOf(false) }
+            LaunchedEffect(bt.inCall) { if (!bt.inCall) showCallAnyway = false }
             val shownNowPlaying = if (btMusic) NowPlayingState(
                 title = bt.id3Title.orEmpty(),
                 artist = bt.id3Artist.orEmpty(),
@@ -375,8 +389,17 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
-                        // The call, above every screen of the launcher.
-                        if (bt.inCall) {
+                        // The call, above every screen of the launcher — unless
+                        // CarPlay / Android Auto is running: the call is theirs
+                        // then, and only a small bar says so (Projection).
+                        if (bt.inCall && projecting && !showCallAnyway) {
+                            ProjectionCallBar(
+                                accent           = accent,
+                                onOpenProjection = projectionPackage?.let { pkg -> { vm.launchApp(pkg) } },
+                                onShowControls   = { showCallAnyway = true },
+                                modifier         = Modifier.align(androidx.compose.ui.Alignment.TopCenter)
+                            )
+                        } else if (bt.inCall) {
                             val contacts = bt.contacts
                             CallOverlay(
                                 bt            = bt,
@@ -395,6 +418,12 @@ class MainActivity : ComponentActivity() {
             }
             } // CompositionLocalProvider
         }
+    }
+
+    /** Steering-wheel buttons, for the unit verification's report (nothing else is done with them). */
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        runCatching { vehicleVm.verification.recordKey(event) }
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onResume() {

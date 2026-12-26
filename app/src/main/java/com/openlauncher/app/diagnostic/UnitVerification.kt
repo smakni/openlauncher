@@ -79,6 +79,8 @@ class UnitVerification(context: Context) {
     private val stepStartedAt = mutableListOf<Long>()
     private val bindLines = mutableListOf<String>()
     private val getLines = mutableListOf<String>()
+    /** Key presses the launcher received during the run (steering-wheel buttons). */
+    private val keyLines = mutableListOf<String>()
     private val subscriptions = java.util.concurrent.CopyOnWriteArrayList<SyuBridge.Subscription>()
     /** Register outcomes kept when the subscriptions are closed, for the final report. */
     private val finalOutcomes = java.util.concurrent.ConcurrentHashMap<Pair<Int, Int>, SyuBridge.RegisterOutcome>()
@@ -95,7 +97,7 @@ class UnitVerification(context: Context) {
         if (_ui.value.running) return
         synchronized(lock) {
             events.clear(); current.clear(); stepStartedAt.clear()
-            bindLines.clear(); getLines.clear()
+            bindLines.clear(); getLines.clear(); keyLines.clear()
             stepIndex = -1
         }
         startedAt = System.currentTimeMillis()
@@ -235,6 +237,22 @@ class UnitVerification(context: Context) {
         }
     }
 
+    /**
+     * Records a key the launcher received while the verification runs: the
+     * steering-wheel buttons, if the head unit passes them on as key events.
+     * Only while the launcher is in front — not while CarPlay is.
+     */
+    fun recordKey(event: android.view.KeyEvent) {
+        if (!_ui.value.running || event.action != android.view.KeyEvent.ACTION_DOWN || event.repeatCount > 0) return
+        synchronized(lock) {
+            val step = if (stepIndex in STEPS.indices) "ét.${stepIndex + 1}" else "avant"
+            keyLines += "%7.1f  %-5s %s (code %d, scan %d)".format(
+                (System.currentTimeMillis() - startedAt) / 1000.0, step,
+                android.view.KeyEvent.keyCodeToString(event.keyCode), event.keyCode, event.scanCode
+            )
+        }
+    }
+
     private fun record(watch: Watch, value: SyuValue) {
         val changed = synchronized(lock) {
             val previous = current[watch]
@@ -369,6 +387,12 @@ class UnitVerification(context: Context) {
                     appendLine("%7.1f  début de l'étape %d".format((at - startedAt) / 1000.0, i + 1))
                 }
             }
+            appendLine()
+
+            appendLine("5. TOUCHES REÇUES PAR LE LAUNCHER (boutons du volant, launcher au premier plan)")
+            appendLine("-".repeat(60))
+            if (keyLines.isEmpty()) appendLine("  aucune")
+            keyLines.forEach { appendLine(it) }
         }
     }
 
@@ -423,6 +447,7 @@ class UnitVerification(context: Context) {
             Watch(SyuModule.MAIN, FinalMain.U_APP_ID, "MAIN U_APP_ID", "source (12 = tél. voiture ?)"),
             Watch(SyuModule.BT, FinalBt.U_PHONE_STATE, "BT U_PHONE_STATE", "téléphone"),
             Watch(SyuModule.BT, FinalBt.U_MIC_LEVEL, "BT U_MIC_LEVEL", "micro"),
+            Watch(SyuModule.MAIN, FinalMain.U_ECARLINK_ON, "MAIN U_ECARLINK_ON", "CarPlay actif ?"),
             Watch(SyuModule.BT, FinalBt.U_HFP, "BT U_HFP", "téléphone"),
             Watch(SyuModule.BT, FinalBt.U_A2DP_SINK_STATE, "BT U_A2DP_SINK_STATE", "musique BT"),
             Watch(SyuModule.SOUND, FinalSound.U_VOL, "SOUND U_VOL", "repère (marche déjà)")
@@ -470,6 +495,17 @@ class UnitVerification(context: Context) {
                 "Déconnectez le téléphone de l'autoradio. Connectez-le au Bluetooth d'origine de la " +
                     "voiture (comme d'habitude), passez un appel avec le bouton du volant, parlez " +
                     "15 secondes, raccrochez avec le volant. Sinon passez."
+            ),
+            Step(
+                "Boutons du volant (sur cet écran)",
+                "Reconnectez le téléphone à l'autoradio. Restez sur cet écran et appuyez une fois sur " +
+                    "chaque bouton du volant, dans cet ordre : décrocher, raccrocher, piste suivante, " +
+                    "piste précédente, volume +, volume −, commande vocale. Attendez 2 secondes entre chaque."
+            ),
+            Step(
+                "CarPlay + appel au volant",
+                "Lancez CarPlay. Faites-vous appeler : décrochez avec le bouton du volant, parlez 10 s, " +
+                    "raccrochez au volant. Notez si ça a marché. Revenez ensuite sur cet écran."
             )
         )
     }
