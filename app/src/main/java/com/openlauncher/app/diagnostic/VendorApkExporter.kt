@@ -28,17 +28,35 @@ object VendorApkExporter {
      * describing what happened — including failures, since a package being
      * absent or unreadable is itself worth knowing.
      */
-    fun exportAll(context: Context): List<String> = CANDIDATES.map { pkg ->
-        runCatching {
-            val sourceDir = context.packageManager
-                .getApplicationInfo(pkg, 0)
-                .sourceDir
-            val source = File(sourceDir)
-            val target = File(exportDir(context), "$pkg.apk")
-            source.inputStream().use { input ->
-                target.outputStream().use { output -> input.copyTo(output) }
-            }
-            "$pkg -> ${target.length() / 1024} KB"
-        }.getOrElse { "$pkg -> ${it.javaClass.simpleName}" }
+    fun exportAll(context: Context): List<String> =
+        export(context, CANDIDATES, exportDir(context))
+
+    /**
+     * Copies each of [packages] that is installed into [dir] as `<package>.apk`,
+     * plus its split APKs as `<package>-<split>.apk`, one line per package.
+     */
+    fun export(context: Context, packages: List<String>, dir: File): List<String> {
+        dir.mkdirs()
+        return packages.map { pkg ->
+            runCatching {
+                val info = context.packageManager.getApplicationInfo(pkg, 0)
+                val target = File(dir, "$pkg.apk")
+                copy(File(info.sourceDir), target)
+                var size = target.length()
+                info.splitSourceDirs.orEmpty().forEach { split ->
+                    val f = File(split)
+                    val t = File(dir, "$pkg-${f.nameWithoutExtension}.apk")
+                    copy(f, t)
+                    size += t.length()
+                }
+                "$pkg -> ${size / 1024} KB (${info.sourceDir})"
+            }.getOrElse { "$pkg -> ${it.javaClass.simpleName}" }
+        }
+    }
+
+    private fun copy(source: File, target: File) {
+        source.inputStream().use { input ->
+            target.outputStream().use { output -> input.copyTo(output) }
+        }
     }
 }
