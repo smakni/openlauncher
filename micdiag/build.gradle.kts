@@ -57,10 +57,14 @@ android {
     sourceSets {
         getByName("main") {
             // Shared with the launcher, compiled as is (see the note at the top).
-            java.srcDir("../app/src/main/java/com/openlauncher/app/syu")
-            java.srcDir("../app/src/main/java/com/openlauncher/app/diagnostic")
-            java.srcDir("../app/src/main/java/com/syu")
-            aidl.srcDir("../app/src/main/aidl")
+            // Kotlin directories: AGP 9's built-in Kotlin does not compile what
+            // the deprecated java.srcDir() adds.
+            kotlin.directories += listOf(
+                "../app/src/main/java/com/openlauncher/app/syu",
+                "../app/src/main/java/com/openlauncher/app/diagnostic",
+                "../app/src/main/java/com/syu"
+            )
+            aidl.directories += "../app/src/main/aidl"
         }
     }
 }
