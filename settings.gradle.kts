@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "OpenLauncher"
 include(":app")
+include(":micdiag")

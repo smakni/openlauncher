@@ -23,16 +23,26 @@ import coil.compose.AsyncImage
 import com.openlauncher.app.data.DayNightMode
 import com.openlauncher.app.data.SidebarPosition
 import com.openlauncher.app.data.GradientDirection
+import com.openlauncher.app.data.DefaultShortcutIcon
 import com.openlauncher.app.model.NavDestination
+import com.openlauncher.app.model.NowPlayingState
+import com.openlauncher.app.syu.FinalMain
+import com.openlauncher.app.syu.FinalSound
+import com.openlauncher.app.ui.phone.CallOverlay
+import com.openlauncher.app.ui.phone.PhoneScreen
+import com.openlauncher.app.ui.phone.Projection
+import com.openlauncher.app.ui.phone.ProjectionCallBar
 import com.openlauncher.app.ui.components.Sidebar
 import com.openlauncher.app.ui.screen.*
 import com.openlauncher.app.ui.theme.OpenLauncherTheme
 import com.openlauncher.app.ui.theme.accentFor
 import com.openlauncher.app.viewmodel.LauncherViewModel
+import com.openlauncher.app.viewmodel.VehicleViewModel
 
 class MainActivity : ComponentActivity() {
 
     private val vm: LauncherViewModel by viewModels()
+    private val vehicleVm: VehicleViewModel by viewModels()
 
     private val locationPermissions = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -73,7 +83,7 @@ class MainActivity : ComponentActivity() {
             val nowPlaying  by vm.nowPlaying.collectAsStateWithLifecycle()
             val weather     by vm.weather.collectAsStateWithLifecycle()
             val location    by vm.location.collectAsStateWithLifecycle()
-            val obdStatus   by vm.obdStatus.collectAsStateWithLifecycle()
+            val obdStatus   by vehicleVm.obdStatus.collectAsStateWithLifecycle()
             val mapDownload by vm.mapDownload.collectAsStateWithLifecycle()
             // Resolving the style writes a file, so it is keyed on the settings
             // that change it rather than run on every recomposition. Both keys
@@ -82,7 +92,34 @@ class MainActivity : ComponentActivity() {
             val hasMapData = remember(settings.pmtilesUrl, settings.tileUrlTemplate) {
                 vm.hasMapData()
             }
-            val vehicle     by vm.vehicle.collectAsStateWithLifecycle()
+            val vehicle     by vehicleVm.vehicle.collectAsStateWithLifecycle()
+            val bt          by vehicleVm.bt.collectAsStateWithLifecycle()
+            val sound       by vehicleVm.sound.collectAsStateWithLifecycle()
+            val mainUnit    by vehicleVm.main.collectAsStateWithLifecycle()
+            // Bluetooth music from the head unit's own BT module has no Android
+            // media session, so its ID3 tags are shown instead when it is the
+            // source (or when nothing else is playing).
+            val btMusic = bt.a2dpConnected && !bt.id3Title.isNullOrBlank() &&
+                (sound.source == FinalSound.SB_BTAV || mainUnit.appId == FinalMain.APP_ID_BTAV || nowPlaying == null)
+            // CarPlay / Android Auto running: calls belong to it, not to the
+            // launcher's overlay.
+            val livePackages by com.openlauncher.app.service.MediaListenerService.livePackages
+                .collectAsStateWithLifecycle()
+            val projecting = Projection.active(
+                livePackages, settings.carPlayPackage, settings.androidAutoPackage, mainUnit.ecarlinkOn
+            )
+            val projectionPackage = settings.carPlayPackage.ifBlank { null }
+                ?: livePackages.firstOrNull { it in Projection.packages(settings.carPlayPackage, settings.androidAutoPackage) }
+            // "Show here" lasts for one call only.
+            var showCallAnyway by remember { mutableStateOf(false) }
+            LaunchedEffect(bt.inCall) { if (!bt.inCall) showCallAnyway = false }
+            val shownNowPlaying = if (btMusic) NowPlayingState(
+                title = bt.id3Title.orEmpty(),
+                artist = bt.id3Artist.orEmpty(),
+                albumArt = null,
+                isPlaying = bt.playing,
+                controller = null
+            ) else nowPlaying
             val bearing     by vm.compassBearing.collectAsStateWithLifecycle()
             val isWifi      by vm.isWifi.collectAsStateWithLifecycle()
             val isData      by vm.isData.collectAsStateWithLifecycle()
@@ -194,7 +231,14 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onShortcutClick = { slot ->
                                         val shortcut = settings.shortcuts[slot]
-                                        if (shortcut.packageName.isNotEmpty()) {
+                                        // The launcher is the phone now: the Phone
+                                        // shortcut, and one pointing at the vendor's
+                                        // BT app, open the Phone screen instead.
+                                        val isPhone = shortcut.packageName == VENDOR_BT_PACKAGE ||
+                                            (shortcut.packageName.isEmpty() && shortcut.defaultIcon == DefaultShortcutIcon.PHONE)
+                                        if (isPhone) {
+                                            vm.navigate(NavDestination.PHONE)
+                                        } else if (shortcut.packageName.isNotEmpty()) {
                                             vm.launchApp(shortcut.packageName)
                                         }
                                     },
@@ -228,15 +272,15 @@ class MainActivity : ComponentActivity() {
                                         obdStatus           = obdStatus,
                                         settings            = settings,
                                         weather             = weather,
-                                        nowPlaying          = nowPlaying,
+                                        nowPlaying          = shownNowPlaying,
                                         location            = location,
                                         bearing             = bearing,
                                         isWifi              = isWifi,
                                         isData              = isData,
                                         isDayMode           = isDayMode,
-                                        onPlayPause         = vm::playPause,
-                                        onNext              = vm::skipNext,
-                                        onPrev              = vm::skipPrev,
+                                        onPlayPause         = { if (btMusic) vehicleVm.phone.musicPlayPause() else vm.playPause() },
+                                        onNext              = { if (btMusic) vehicleVm.phone.musicNext() else vm.skipNext() },
+                                        onPrev              = { if (btMusic) vehicleVm.phone.musicPrev() else vm.skipPrev() },
                                         onLaunchCarPlay     = { vm.launchApp(settings.carPlayPackage) },
                                         onLaunchAndroidAuto = { vm.launchApp(settings.androidAutoPackage) },
                                         onAssignCarPlay     = { vm.startCarPlayPicker() },
@@ -267,7 +311,10 @@ class MainActivity : ComponentActivity() {
                                         onRadioCycleFm        = { vm.radioCycleFm() },
                                         onRadioSwitchAm       = { vm.radioSwitchAm() },
                                         onRadioTune           = { band, freq -> vm.radioTune(band, freq) },
-                                        onAssignRadio         = { vm.startRadioPicker() }
+                                        onAssignRadio         = { vm.startRadioPicker() },
+                                        phone                 = bt,
+                                        onOpenPhone           = { vm.navigate(NavDestination.PHONE) },
+                                        onPhoneRedial         = { vehicleVm.phone.redial() }
                                     )
 
                                     NavDestination.APP_LIBRARY -> AppLibraryScreen(
@@ -294,10 +341,23 @@ class MainActivity : ComponentActivity() {
                                         onUpdate  = { block -> vm.updateSettings(block) },
                                         onReset   = { vm.resetSettings() },
                                         obdStatus = obdStatus,
-                                        pairedObdAdapters = { vm.pairedObdAdapters() },
+                                        pairedObdAdapters = { vehicleVm.pairedObdAdapters() },
                                         mapDownload = mapDownload,
                                         onDownloadMap = { vm.downloadMapAroundMe() },
-                                        onClearMaps = { vm.clearDownloadedMaps() }
+                                        onClearMaps = { vm.clearDownloadedMaps() },
+                                        onOpenDiagnostic = { vm.navigate(NavDestination.DIAGNOSTIC) }
+                                    )
+
+                                    NavDestination.DIAGNOSTIC -> com.openlauncher.app.ui.screen.DiagnosticScreen(
+                                        vehicleVm = vehicleVm,
+                                        accent    = accent,
+                                        onBack    = { vm.navigate(NavDestination.SETTINGS) }
+                                    )
+
+                                    NavDestination.PHONE -> PhoneScreen(
+                                        vehicleVm = vehicleVm,
+                                        accent    = accent,
+                                        onBack    = { vm.navigate(NavDestination.HOME) }
                                     )
                                 }
                             }
@@ -328,11 +388,42 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         }
+
+                        // The call, above every screen of the launcher — unless
+                        // CarPlay / Android Auto is running: the call is theirs
+                        // then, and only a small bar says so (Projection).
+                        if (bt.inCall && projecting && !showCallAnyway) {
+                            ProjectionCallBar(
+                                accent           = accent,
+                                onOpenProjection = projectionPackage?.let { pkg -> { vm.launchApp(pkg) } },
+                                onShowControls   = { showCallAnyway = true },
+                                modifier         = Modifier.align(androidx.compose.ui.Alignment.TopCenter)
+                            )
+                        } else if (bt.inCall) {
+                            val contacts = bt.contacts
+                            CallOverlay(
+                                bt            = bt,
+                                contacts      = contacts,
+                                accent        = accent,
+                                onAnswer      = { vehicleVm.phone.answer() },
+                                onReject      = { vehicleVm.phone.reject() },
+                                onHangUp      = { vehicleVm.phone.hangUp() },
+                                onMute        = { muted -> vehicleVm.phone.setMicMuted(muted) },
+                                onToggleAudio = { vehicleVm.phone.toggleCallAudio() },
+                                onKey         = { c -> vehicleVm.phone.key(c) }
+                            )
+                        }
                     }
                 }
             }
             } // CompositionLocalProvider
         }
+    }
+
+    /** Steering-wheel buttons, for the unit verification's report (nothing else is done with them). */
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        runCatching { vehicleVm.verification.recordKey(event) }
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onResume() {
@@ -351,3 +442,6 @@ class MainActivity : ComponentActivity() {
         vm.startLocationUpdates()
     }
 }
+
+/** The vendor's Bluetooth phone app, replaced by the Phone screen. */
+private const val VENDOR_BT_PACKAGE = "com.syu.bt"

@@ -1,13 +1,7 @@
-package com.openlauncher.app.util
+package com.openlauncher.app.diagnostic
 
-import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
-import android.content.ServiceConnection
-import android.os.IBinder
-import com.syu.ipc.IModuleCallback
-import com.syu.ipc.IRemoteModule
-import com.syu.ipc.IRemoteToolkit
+import com.openlauncher.app.syu.SyuBridge
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.io.File
@@ -24,6 +18,10 @@ import java.io.File
  * every value that arrives. Reading the result twice, with something changed in
  * between — headlights on, volume turned, engine started — is what identifies an
  * id: only the one that tracks the change is the one being looked for.
+ *
+ * Goes through the shared [SyuBridge]: no bind of its own, register with the
+ * flag 1 (values held by the service arrive at once), and only subscriptions —
+ * never a command.
  */
 class SyuProbe(private val context: Context) {
 
@@ -84,85 +82,44 @@ class SyuProbe(private val context: Context) {
     private val _captured = MutableStateFlow<List<Reading>>(emptyList())
     val captured: StateFlow<List<Reading>> = _captured
     private var startedAtMs = 0L
-    private var toolkit: IRemoteToolkit? = null
-    private val callbacks = mutableListOf<Pair<IRemoteModule, IModuleCallback>>()
-
-    private val connection = object : ServiceConnection {
-        override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-            toolkit = IRemoteToolkit.Stub.asInterface(binder)
-            _status.value = "connected, sweeping"
-            sweep()
-        }
-
-        override fun onServiceDisconnected(name: ComponentName?) {
-            toolkit = null
-            _status.value = "disconnected"
-        }
-    }
+    private val bridge = SyuBridge.get(context)
+    private val subscriptions = mutableListOf<SyuBridge.Subscription>()
+    private var running = false
 
     fun start() {
-        readings.clear()
-        timeline.clear()
+        if (running) return
+        running = true
+        synchronized(readings) {
+            readings.clear()
+            timeline.clear()
+        }
         startedAtMs = System.currentTimeMillis()
-        _status.value = "binding"
-        val intent = Intent(TOOLKIT_ACTION).apply { setPackage(TOOLKIT_PACKAGE) }
-        val bound = runCatching {
-            context.bindService(intent, connection, Context.BIND_AUTO_CREATE)
-        }.getOrDefault(false)
-        if (!bound) _status.value = "bind refused"
-    }
-
-    private fun sweep() {
-        val toolkit = this.toolkit ?: return
-        var registered = 0
-
+        bridge.acquire()
         for (module in 0 until MODULE_COUNT) {
-            val remote = runCatching { toolkit.getRemoteModule(module) }.getOrNull() ?: continue
-
-            for (id in 0 until ID_COUNT) {
-                val callback = object : IModuleCallback.Stub() {
-                    override fun update(
-                        updateId: Int,
-                        ints: IntArray?,
-                        floats: FloatArray?,
-                        strings: Array<String>?
-                    ) {
-                        // Values arrive on a binder thread; the map is only read
-                        // when the report is written, after the sweep is done.
-                        val reading = Reading(
-                            module = module,
-                            id = updateId,
-                            ints = ints?.toList().orEmpty(),
-                            floats = floats?.toList().orEmpty(),
-                            strings = strings?.filterNotNull().orEmpty()
-                        )
-                        synchronized(readings) {
-                            val previous = readings[module to updateId]
-                            readings[module to updateId] = reading
-                            // Only changes go in the timeline. Some ids re-send an
-                            // unchanged value steadily, and logging those buries
-                            // the handful that actually respond to something.
-                            if (previous == null || previous != reading) {
-                                timeline += (System.currentTimeMillis() - startedAtMs) to reading
-                                _lastChangedAt.value = _lastChangedAt.value +
-                                    ((module to updateId) to System.currentTimeMillis())
-                            }
-                            _live.value = readings.values.sortedWith(
-                                compareBy({ it.module }, { it.id })
-                            )
-                        }
+            subscriptions += bridge.subscribe(module, (0 until ID_COUNT).toList()) { m, updateId, value ->
+                val reading = Reading(
+                    module = m,
+                    id = updateId,
+                    ints = value.ints,
+                    floats = value.floats,
+                    strings = value.strings
+                )
+                synchronized(readings) {
+                    val previous = readings[m to updateId]
+                    readings[m to updateId] = reading
+                    // Only changes go in the timeline. Some ids re-send an
+                    // unchanged value steadily, and logging those buries the
+                    // handful that actually respond to something.
+                    if (previous == null || previous != reading) {
+                        timeline += (System.currentTimeMillis() - startedAtMs) to reading
+                        _lastChangedAt.value = _lastChangedAt.value +
+                            ((m to updateId) to System.currentTimeMillis())
                     }
+                    _live.value = readings.values.sortedWith(compareBy({ it.module }, { it.id }))
                 }
-                // The third argument is a flag whose meaning is not known; 0 is
-                // the conservative choice and the service answers to it.
-                runCatching { remote.register(callback, id, 0) }
-                    .onSuccess {
-                        registered++
-                        callbacks += remote to callback
-                    }
             }
         }
-        _status.value = "registered $registered ids, waiting for values"
+        _status.value = "subscribed ${MODULE_COUNT * ID_COUNT} ids on $MODULE_COUNT modules (flag 1), waiting for values"
     }
 
     /** Writes what has arrived so far, and returns where it landed. */
@@ -229,21 +186,15 @@ class SyuProbe(private val context: Context) {
     }.getOrElse { "report failed: ${it.javaClass.simpleName}" }
 
     fun stop() {
-        synchronized(readings) {
-            callbacks.forEach { (remote, callback) ->
-                runCatching { remote.unregister(callback, 0) }
-            }
-            callbacks.clear()
-        }
-        runCatching { context.unbindService(connection) }
-        toolkit = null
+        if (!running) return
+        running = false
+        subscriptions.forEach { it.close() }
+        subscriptions.clear()
+        bridge.release()
         _status.value = "stopped"
     }
 
     private companion object {
-        const val TOOLKIT_PACKAGE = "com.syu.ms"
-        const val TOOLKIT_ACTION = "com.syu.ms.toolkit"
-
         /**
          * Covers the four documented interfaces: 0 Main, 4 Sound, 7 Canbus and
          * 14 CanUp. The earlier ceiling of 12 stopped short of CanUp entirely,

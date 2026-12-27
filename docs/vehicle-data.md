@@ -12,8 +12,10 @@ reason why is the first section.
 
 ## Where the numbers come from
 
-The head unit ships a vendor service, `com.syu.ms`, which talks to the CAN
-decoder over I2C and exposes it over Binder. The launcher binds to it directly.
+The head unit ships a vendor service, `com.syu.ms`, which talks to the MCU (and
+through it to the CAN decoder) over a serial line, `/dev/ttyS0`, and exposes it
+over Binder. The launcher binds to it once, through `SyuBridge` — see
+[syu-bridge.md](syu-bridge.md).
 
 | Step | Value |
 |---|---|
@@ -92,12 +94,16 @@ agrees with the launcher, not with the instrument cluster.
 
 ## Reading it back
 
-Two diagnostics ship in the app and write to
-`Android/data/com.openlauncher.app/files/vendor/`.
+Every diagnostic now lives on one screen, **Settings → Diagnostics →
+Diagnostic**, and writes to `Android/data/com.openlauncher.app/files/vendor/`.
 
-`syu-signals.txt` — what each id answers, in words. It distinguishes a refused
-transaction from one accepted and answered empty from one carrying a value,
-which are three different faults that look identical on a blank widget.
+`verif-v2.txt` — the guided unit verification (bind action, `get()` on modules
+0/2/4, reverse, lights, ACC, battery, camera, mic and Bluetooth values, step by
+step). See [syu-bridge.md](syu-bridge.md).
+
+`syu-signals.txt` is no longer written: it called `get()` on the CAN module,
+which answers nothing there. The same three-way distinction (refused / accepted
+without a value / value) is now in `verif-v2.txt`, for modules 0, 2 and 4 only.
 
 `syu-probe.txt` — the sweep behind Live Vehicle Values, which registers every id
 across every module and records a timeline. Arm a capture, perform one action,
