@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Archivo+Expanded:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"><style>
+body{margin:0;background:#f0eee9;font-family:Archivo,system-ui,sans-serif}
+a{color:#2a78d6}a:hover{color:#1b5aa8}
+.dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}
+.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 20px}
+.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}
+.dv-tname{font:600 13px/1.2 Archivo,system-ui,sans-serif;color:#1a1a1a}
+.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}
+.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}
+.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Archivo,system-ui,sans-serif;color:rgba(0,0,0,.55)}
+.dv-card{max-width:100%;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}
+.dv-opt:target .dv-oid{background:#2a78d6;color:#fff}
+.dv-next{margin:22px 0 0;font:12px/1.5 Archivo,system-ui,sans-serif;color:rgba(0,0,0,.5)}
+@keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.9}50%{transform:translate(-50%,-50%) scale(1.9);opacity:0}}
+@keyframes drift{0%{transform:translateX(0)}100%{transform:translateX(-120px)}}
+@keyframes sweep{0%{opacity:.15}50%{opacity:.45}100%{opacity:.15}}
+</style></helmet>
+
+<section class="dv-turn" id="t2">
+<div class="dv-thd"><a class="dv-tid" href="#t2">2</a><span class="dv-tname">Deux variantes dans le style de <a class="dv-oid" href="#1a">1a</a> — carte en fond, verre flottant</span></div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="2a">
+<div class="dv-olabel"><a class="dv-oid" href="#2a">2a</a>Console basse — tout le verre regroupé dans une seule barre, carte entièrement dégagée</div>
+<div class="dv-card" style="width:1920px;height:720px;position:relative;background:#0a0b0d;font-family:Archivo,sans-serif;color:#f2f3f5;overflow:hidden">
+  <div style="position:absolute;inset:0;background:#101a2b"></div>
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(48deg,rgba(255,255,255,.075) 0 3px,transparent 3px 124px),repeating-linear-gradient(-40deg,rgba(255,255,255,.05) 0 2px,transparent 2px 104px),repeating-linear-gradient(48deg,rgba(255,255,255,.03) 0 24px,transparent 24px 200px)"></div>
+  <div style="position:absolute;inset:0;background:radial-gradient(110% 80% at 50% 38%,transparent 34%,rgba(4,7,12,.75) 100%)"></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:340px;background:linear-gradient(rgba(4,7,12,0) 0%,rgba(4,7,12,.85) 70%)"></div>
+
+  <div style="position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);width:200px;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(240,168,60,0),#f0a83c);transform-origin:left center;rotate:-24deg"></div>
+  <div style="position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:#f0a83c;box-shadow:0 0 0 6px rgba(240,168,60,.2)"></div>
+  <div style="position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:rgba(240,168,60,.5);animation:pulse 2.6s ease-out infinite"></div>
+
+  <div style="position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:34px 56px;box-sizing:border-box;font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(242,243,245,.5)">
+    <span>SATURDAY 22 AUGUST · EVENING</span>
+    <span style="display:flex;gap:44px"><span>OUTSIDE 25°</span><span>HEADING N 4°</span><span>48.0011° N / 2.7068° E</span></span>
+  </div>
+
+  <div style="position:absolute;left:44px;right:44px;bottom:40px;height:236px;border-radius:28px;background:rgba(14,16,21,.72);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(22px);box-sizing:border-box;display:grid;grid-template-columns:400px 1px 360px 1px 1fr;align-items:center;gap:0;padding:0 40px">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(242,243,245,.4)">TIME</div>
+      <div style="font:600 92px/.85 Archivo,sans-serif;letter-spacing:-.045em;font-variant-numeric:tabular-nums">19:42</div>
+    </div>
+    <div style="height:150px;background:rgba(255,255,255,.09)"></div>
+    <div style="display:flex;flex-direction:column;gap:14px;padding-left:40px">
+      <div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(242,243,245,.4)">SPEED</div>
+      <div style="display:flex;align-items:flex-end;gap:14px">
+        <span style="font:600 92px/.85 Archivo,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums">0</span>
+        <span style="padding-bottom:10px;font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:rgba(242,243,245,.4)">KM/H</span>
+        <span style="margin-bottom:10px;font:600 15px/1 Archivo,sans-serif;padding:5px 11px;border-radius:6px;background:#f0a83c;color:#0a0b0d">D</span>
+      </div>
+    </div>
+    <div style="height:150px;background:rgba(255,255,255,.09);margin-left:40px"></div>
+    <div style="display:flex;justify-content:flex-end;gap:12px;padding-left:40px">
+      <div style="width:104px;height:104px;border-radius:20px;background:#f0a83c;color:#0a0b0d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><div style="width:18px;height:18px;border-radius:5px;background:#0a0b0d"></div><span style="font:500 10.5px/1 'IBM Plex Mono',monospace;letter-spacing:.14em">HOME</span></div>
+      <div style="width:104px;height:104px;border-radius:20px;background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><div style="width:18px;height:18px;border-radius:50%;background:rgba(242,243,245,.75)"></div><span style="font:500 10.5px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.6)">PHONE</span></div>
+      <div style="width:104px;height:104px;border-radius:20px;background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><div style="width:18px;height:18px;border-radius:5px;background:rgba(242,243,245,.75)"></div><span style="font:500 10.5px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.6)">MEDIA</span></div>
+      <div style="width:104px;height:104px;border-radius:20px;background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><div style="width:18px;height:18px;background:rgba(242,243,245,.75);transform:rotate(45deg)"></div><span style="font:500 10.5px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.6)">DRIVE</span></div>
+      <div style="width:104px;height:104px;border-radius:20px;background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><div style="width:18px;height:18px;border-radius:50%;border:2px solid rgba(242,243,245,.75);box-sizing:border-box"></div><span style="font:500 10.5px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.6)">SETUP</span></div>
+      <div style="width:104px;height:104px;border-radius:20px;background:rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><div style="width:18px;height:4px;border-radius:2px;background:rgba(242,243,245,.75);box-shadow:0 7px 0 rgba(242,243,245,.75),0 -7px 0 rgba(242,243,245,.75)"></div><span style="font:500 10.5px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.6)">APPS</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="dv-opt" id="2b">
+<div class="dv-olabel"><a class="dv-oid" href="#2b">2b</a>Rail latéral — dock vertical côté conducteur, cadran de vitesse, verre froid</div>
+<div class="dv-card" style="width:1920px;height:720px;position:relative;background:#08090b;font-family:Archivo,sans-serif;color:#eef1f6;overflow:hidden">
+  <div style="position:absolute;inset:0;background:#0f1826"></div>
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(76deg,rgba(255,255,255,.07) 0 3px,transparent 3px 116px),repeating-linear-gradient(-14deg,rgba(255,255,255,.045) 0 2px,transparent 2px 92px),repeating-linear-gradient(76deg,rgba(255,255,255,.028) 0 22px,transparent 22px 186px)"></div>
+  <div style="position:absolute;inset:0;background:radial-gradient(100% 90% at 62% 46%,transparent 30%,rgba(4,6,10,.8) 100%)"></div>
+
+  <div style="position:absolute;left:60%;top:46%;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:#8fd0ff;box-shadow:0 0 0 6px rgba(143,208,255,.18)"></div>
+  <div style="position:absolute;left:60%;top:46%;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:rgba(143,208,255,.5);animation:pulse 3s ease-out infinite"></div>
+
+  <div style="position:absolute;left:36px;top:36px;bottom:36px;width:132px;border-radius:26px;background:rgba(12,15,20,.74);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(20px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
+    <div style="width:92px;height:80px;border-radius:18px;background:#8fd0ff;color:#08090b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px"><div style="width:16px;height:16px;border-radius:4px;background:#08090b"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em">HOME</span></div>
+    <div style="width:92px;height:80px;border-radius:18px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px"><div style="width:16px;height:16px;border-radius:50%;background:rgba(238,241,246,.75)"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(238,241,246,.6)">PHONE</span></div>
+    <div style="width:92px;height:80px;border-radius:18px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px"><div style="width:16px;height:16px;border-radius:4px;background:rgba(238,241,246,.75)"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(238,241,246,.6)">MEDIA</span></div>
+    <div style="width:92px;height:80px;border-radius:18px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px"><div style="width:16px;height:16px;background:rgba(238,241,246,.75);transform:rotate(45deg)"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(238,241,246,.6)">DRIVE</span></div>
+    <div style="width:92px;height:80px;border-radius:18px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px"><div style="width:16px;height:16px;border-radius:50%;border:2px solid rgba(238,241,246,.75);box-sizing:border-box"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(238,241,246,.6)">SETUP</span></div>
+    <div style="width:92px;height:80px;border-radius:18px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px"><div style="width:16px;height:4px;border-radius:2px;background:rgba(238,241,246,.75);box-shadow:0 6px 0 rgba(238,241,246,.75),0 -6px 0 rgba(238,241,246,.75)"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(238,241,246,.6)">APPS</span></div>
+  </div>
+
+  <div style="position:absolute;left:204px;top:36px;width:330px;padding:30px 32px;box-sizing:border-box;border-radius:26px;background:rgba(12,15,20,.7);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(20px)">
+    <div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(238,241,246,.4);margin-bottom:16px">SATURDAY 22 AUG</div>
+    <div style="font:600 86px/.85 Archivo,sans-serif;letter-spacing:-.045em;font-variant-numeric:tabular-nums">19:42</div>
+  </div>
+
+  <div style="position:absolute;left:204px;bottom:36px;width:330px;height:330px;border-radius:26px;background:rgba(12,15,20,.7);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:center">
+    <div style="width:236px;height:236px;border-radius:50%;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;position:relative">
+      <div style="position:absolute;inset:-1px;border-radius:50%;border:3px solid #8fd0ff;clip-path:inset(0 62% 62% 0);animation:sweep 4s ease-in-out infinite"></div>
+      <div style="text-align:center">
+        <div style="font:600 96px/.85 Archivo,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums">0</div>
+        <div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(238,241,246,.4);margin-top:14px">KM/H · D</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="position:absolute;right:36px;top:36px;width:300px;padding:26px 30px;box-sizing:border-box;border-radius:26px;background:rgba(12,15,20,.7);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(20px);display:flex;justify-content:space-between;align-items:flex-end">
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(238,241,246,.4);margin-bottom:14px">OUTSIDE</div><div style="font:600 52px/1 Archivo,sans-serif;letter-spacing:-.03em">25°</div></div>
+    <div style="text-align:right"><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(238,241,246,.4);margin-bottom:14px">HEADING</div><div style="font:600 30px/1 Archivo,sans-serif;letter-spacing:-.02em">N 4°</div></div>
+  </div>
+
+  <div style="position:absolute;right:36px;bottom:36px;width:300px;padding:26px 30px;box-sizing:border-box;border-radius:26px;background:rgba(12,15,20,.7);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(20px);display:flex;flex-direction:column;gap:14px">
+    <div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(238,241,246,.4)">NEXT · 400 M</div>
+    <div style="font:600 27px/1.15 Archivo,sans-serif;letter-spacing:-.02em">Rue de la Chaussée</div>
+    <div style="font:400 13px/1.5 'IBM Plex Mono',monospace;color:rgba(238,241,246,.5)">48.0011° N · 2.7068° E</div>
+  </div>
+</div>
+</div>
+
+</div>
+<p class="dv-next">Try next: "garde <a class="dv-oid" href="#2a">2a</a> mais avec le cadran de <a class="dv-oid" href="#2b">2b</a>" · "mets le rail de <a class="dv-oid" href="#2b">2b</a> à droite" · "transforme <a class="dv-oid" href="#2a">2a</a> en prototype cliquable"</p>
+</section>
+
+<section class="dv-turn" id="t1">
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Launcher modernization — three directions, 1920×720</span></div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="1a">
+<div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Map-first — the map is the wallpaper, everything else floats on glass</div>
+<div class="dv-card" style="width:1920px;height:720px;position:relative;background:#0a0b0d;font-family:Archivo,sans-serif;color:#f2f3f5;overflow:hidden">
+  <div style="position:absolute;inset:0;background:#141b31"></div>
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(64deg,rgba(255,255,255,.07) 0 3px,transparent 3px 132px),repeating-linear-gradient(-28deg,rgba(255,255,255,.05) 0 2px,transparent 2px 96px),repeating-linear-gradient(64deg,rgba(255,255,255,.03) 0 26px,transparent 26px 210px)"></div>
+  <div style="position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 46%,transparent 30%,rgba(6,8,16,.72) 100%)"></div>
+  <div style="position:absolute;left:0;right:0;top:0;height:190px;background:linear-gradient(#05070d 0%,rgba(5,7,13,0) 100%)"></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:250px;background:linear-gradient(rgba(5,7,13,0) 0%,#05070d 78%)"></div>
+
+  <div style="position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:#f0a83c;box-shadow:0 0 0 5px rgba(240,168,60,.22)"></div>
+  <div style="position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:rgba(240,168,60,.5);animation:pulse 2.6s ease-out infinite"></div>
+
+  <div style="position:absolute;left:56px;top:44px;display:flex;flex-direction:column;gap:6px">
+    <div style="font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(242,243,245,.42)">SATURDAY, AUGUST 22 · EVENING</div>
+    <div style="font:600 92px/.9 Archivo,sans-serif;letter-spacing:-.035em;font-variant-numeric:tabular-nums">19:42</div>
+  </div>
+
+  <div style="position:absolute;right:56px;top:44px;display:flex;gap:56px;text-align:right">
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(242,243,245,.42);margin-bottom:12px">OUTSIDE</div><div style="font:600 46px/1 Archivo,sans-serif;letter-spacing:-.02em">25°</div></div>
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(242,243,245,.42);margin-bottom:12px">HEADING</div><div style="font:600 46px/1 Archivo,sans-serif;letter-spacing:-.02em">N 4°</div></div>
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(242,243,245,.42);margin-bottom:12px">POSITION</div><div style="font:400 15px/1.5 'IBM Plex Mono',monospace;color:rgba(242,243,245,.78)">48.0011° N<br>2.7068° E</div></div>
+  </div>
+
+  <div style="position:absolute;left:56px;bottom:150px;display:flex;align-items:flex-end;gap:18px">
+    <div style="font:600 132px/.8 Archivo,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums">0</div>
+    <div style="padding-bottom:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="font:500 14px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:rgba(242,243,245,.42)">KM/H</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span style="font:600 15px/1 Archivo,sans-serif;padding:5px 11px;border-radius:6px;background:#f0a83c;color:#0a0b0d">D</span>
+        <span style="font:500 15px/1 'IBM Plex Mono',monospace;color:rgba(242,243,245,.3)">P R N</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="position:absolute;right:56px;bottom:150px;width:430px;padding:22px 26px;border-radius:18px;background:rgba(18,20,26,.72);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(18px);display:flex;flex-direction:column;gap:12px">
+    <div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(242,243,245,.42)">NEXT</div>
+    <div style="font:600 30px/1.1 Archivo,sans-serif;letter-spacing:-.02em">Rue de la Chaussée</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:500 16px/1 'IBM Plex Mono',monospace;color:#f0a83c">400 m</span><span style="font:500 16px/1 'IBM Plex Mono',monospace;color:rgba(242,243,245,.55)">12 min · 19:54</span></div>
+  </div>
+
+  <div style="position:absolute;left:50%;transform:translateX(-50%);bottom:38px;display:flex;gap:10px;padding:12px;border-radius:22px;background:rgba(18,20,26,.78);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(20px)">
+    <div style="width:88px;height:72px;border-radius:14px;background:#f0a83c;color:#0a0b0d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><div style="width:16px;height:16px;border-radius:4px;background:#0a0b0d"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em">HOME</span></div>
+    <div style="width:88px;height:72px;border-radius:14px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><div style="width:16px;height:16px;border-radius:50%;background:rgba(242,243,245,.75)"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.6)">PHONE</span></div>
+    <div style="width:88px;height:72px;border-radius:14px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><div style="width:16px;height:16px;border-radius:4px;background:rgba(242,243,245,.75)"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.6)">MEDIA</span></div>
+    <div style="width:88px;height:72px;border-radius:14px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><div style="width:16px;height:16px;background:rgba(242,243,245,.75);transform:rotate(45deg)"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.6)">DRIVE</span></div>
+    <div style="width:88px;height:72px;border-radius:14px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><div style="width:16px;height:16px;border-radius:50%;border:2px solid rgba(242,243,245,.75);box-sizing:border-box"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.6)">SETUP</span></div>
+    <div style="width:88px;height:72px;border-radius:14px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><div style="width:16px;height:4px;border-radius:2px;background:rgba(242,243,245,.75);box-shadow:0 6px 0 rgba(242,243,245,.75),0 -6px 0 rgba(242,243,245,.75)"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.6)">APPS</span></div>
+  </div>
+</div>
+</div>
+
+<div class="dv-opt" id="1b">
+<div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>Bento — modular tiles, each one a resizable slot; tap APPS for the drawer</div>
+<div class="dv-card" style="width:1920px;height:720px;position:relative;background:#0b0c0e;font-family:Archivo,sans-serif;color:#f2f3f5;overflow:hidden;padding:28px;box-sizing:border-box">
+  <div style="display:grid;grid-template-columns:392px 1fr 340px;grid-template-rows:1fr 1fr;gap:16px;height:100%">
+
+    <div style="background:#15171c;border:1px solid rgba(255,255,255,.07);border-radius:24px;padding:30px 34px;display:flex;flex-direction:column;justify-content:space-between">
+      <div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(242,243,245,.4)">SATURDAY, AUGUST 22</div>
+      <div><div style="font:600 104px/.85 Archivo,sans-serif;letter-spacing:-.045em;font-variant-numeric:tabular-nums">19:42</div>
+      <div style="font:500 14px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:#9fc4ff;margin-top:16px">EVENING · SUNSET 21:07</div></div>
+    </div>
+
+    <div style="grid-row:span 2;position:relative;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,.07);background:#141b31">
+      <div style="position:absolute;inset:0;background:repeating-linear-gradient(72deg,rgba(255,255,255,.08) 0 3px,transparent 3px 118px),repeating-linear-gradient(-18deg,rgba(255,255,255,.05) 0 2px,transparent 2px 88px),repeating-linear-gradient(72deg,rgba(255,255,255,.03) 0 22px,transparent 22px 190px)"></div>
+      <div style="position:absolute;inset:0;background:radial-gradient(90% 80% at 50% 50%,transparent 40%,rgba(6,8,16,.6) 100%)"></div>
+      <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:#9fc4ff;box-shadow:0 0 0 5px rgba(159,196,255,.2)"></div>
+      <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:rgba(159,196,255,.5);animation:pulse 2.8s ease-out infinite"></div>
+      <div style="position:absolute;left:24px;top:24px;font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(242,243,245,.6)">MAP · FOLLOW</div>
+      <div style="position:absolute;left:24px;bottom:24px;right:24px;display:flex;justify-content:space-between;align-items:flex-end">
+        <div style="padding:16px 22px;border-radius:16px;background:rgba(11,12,14,.78);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(16px)"><div style="font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:rgba(242,243,245,.45);margin-bottom:8px">NEXT TURN</div><div style="font:600 24px/1 Archivo,sans-serif;letter-spacing:-.02em">Rue de la Chaussée <span style="color:#9fc4ff">· 400 m</span></div></div>
+        <div style="font:400 13px/1.5 'IBM Plex Mono',monospace;color:rgba(242,243,245,.5);text-align:right">48.0011° N<br>2.7068° E</div>
+      </div>
+    </div>
+
+    <div style="background:#15171c;border:1px solid rgba(255,255,255,.07);border-radius:24px;padding:30px 34px;display:flex;flex-direction:column;justify-content:space-between">
+      <div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(242,243,245,.4)">OUTSIDE</div>
+      <div style="font:600 78px/.85 Archivo,sans-serif;letter-spacing:-.04em">25°</div>
+      <div style="display:flex;justify-content:space-between;font:500 13px/1 'IBM Plex Mono',monospace;color:rgba(242,243,245,.45)"><span>CABIN 21°</span><span>AUTO</span></div>
+    </div>
+
+    <div style="background:#15171c;border:1px solid rgba(255,255,255,.07);border-radius:24px;padding:30px 34px;display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:flex-end;gap:14px"><div style="font:600 116px/.8 Archivo,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums">0</div><div style="padding-bottom:12px;font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:rgba(242,243,245,.4)">KM/H</div></div>
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+        <span style="font:600 16px/1 Archivo,sans-serif;padding:6px 12px;border-radius:7px;background:#9fc4ff;color:#0b0c0e">D</span>
+        <span style="font:500 14px/1.7 'IBM Plex Mono',monospace;color:rgba(242,243,245,.28);text-align:right">P<br>R<br>N</span>
+      </div>
+    </div>
+
+    <div style="background:#15171c;border:1px solid rgba(255,255,255,.07);border-radius:24px;padding:26px 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+      <div style="border-radius:16px;background:rgba(159,196,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px"><div style="width:15px;height:15px;border-radius:50%;background:#9fc4ff"></div><span style="font:500 9.5px/1 'IBM Plex Mono',monospace;letter-spacing:.12em;color:#9fc4ff">PHONE</span></div>
+      <div style="border-radius:16px;background:rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px"><div style="width:15px;height:15px;border-radius:4px;background:rgba(242,243,245,.7)"></div><span style="font:500 9.5px/1 'IBM Plex Mono',monospace;letter-spacing:.12em;color:rgba(242,243,245,.55)">MEDIA</span></div>
+      <div style="border-radius:16px;background:rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px"><div style="width:15px;height:15px;background:rgba(242,243,245,.7);transform:rotate(45deg)"></div><span style="font:500 9.5px/1 'IBM Plex Mono',monospace;letter-spacing:.12em;color:rgba(242,243,245,.55)">DRIVE</span></div>
+      <div style="border-radius:16px;background:rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px"><div style="width:15px;height:15px;border-radius:50%;border:2px solid rgba(242,243,245,.7);box-sizing:border-box"></div><span style="font:500 9.5px/1 'IBM Plex Mono',monospace;letter-spacing:.12em;color:rgba(242,243,245,.55)">SETUP</span></div>
+      <div style="border-radius:16px;background:rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px"><div style="width:15px;height:11px;border-radius:3px;background:rgba(242,243,245,.7)"></div><span style="font:500 9.5px/1 'IBM Plex Mono',monospace;letter-spacing:.12em;color:rgba(242,243,245,.55)">FILES</span></div>
+      <div style="border-radius:16px;background:rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px"><div style="width:15px;height:4px;border-radius:2px;background:rgba(242,243,245,.7);box-shadow:0 5px 0 rgba(242,243,245,.7),0 -5px 0 rgba(242,243,245,.7)"></div><span style="font:500 9.5px/1 'IBM Plex Mono',monospace;letter-spacing:.12em;color:rgba(242,243,245,.55)">APPS</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="dv-olabel" style="margin-top:12px"><a class="dv-oid" href="#1b">1b</a>tapped state — apps drawer slides over the tiles</div>
+<div class="dv-card" style="width:1920px;height:720px;position:relative;background:#0b0c0e;font-family:Archivo,sans-serif;color:#f2f3f5;overflow:hidden;padding:28px;box-sizing:border-box">
+  <div style="position:absolute;inset:0;background:#0b0c0e;opacity:.55"></div>
+  <div style="position:relative;height:100%;display:flex;flex-direction:column;gap:22px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between">
+      <div style="font:600 34px/1 Archivo,sans-serif;letter-spacing:-.02em">All apps</div>
+      <div style="font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:rgba(242,243,245,.4)">19:42 · 25° · SWIPE DOWN TO CLOSE</div>
+    </div>
+    <div style="flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(2,1fr);gap:16px">
+      <div style="border-radius:22px;background:#15171c;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:34px;height:34px;border-radius:50%;background:#9fc4ff"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.7)">PHONE</span></div>
+      <div style="border-radius:22px;background:#15171c;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:34px;height:34px;border-radius:9px;background:rgba(242,243,245,.75)"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.7)">MEDIA</span></div>
+      <div style="border-radius:22px;background:#15171c;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:34px;height:34px;background:rgba(242,243,245,.75);transform:rotate(45deg);border-radius:6px"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.7)">DRIVE</span></div>
+      <div style="border-radius:22px;background:#15171c;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:34px;height:34px;border-radius:50%;border:3px solid rgba(242,243,245,.75);box-sizing:border-box"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.7)">SETUP</span></div>
+      <div style="border-radius:22px;background:#15171c;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:34px;height:26px;border-radius:7px;background:rgba(242,243,245,.75)"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.7)">FILES</span></div>
+      <div style="border-radius:22px;background:#15171c;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:34px;height:34px;border-radius:50%;background:rgba(242,243,245,.2);border:3px solid rgba(242,243,245,.75);box-sizing:border-box"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.7)">WEB</span></div>
+      <div style="border-radius:22px;background:#15171c;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-bottom:30px solid rgba(242,243,245,.75)"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.7)">NAV</span></div>
+      <div style="border-radius:22px;background:#15171c;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:34px;height:34px;border-radius:9px;background:rgba(242,243,245,.4)"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.55)">RADIO</span></div>
+      <div style="border-radius:22px;background:#15171c;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:34px;height:34px;border-radius:50%;background:rgba(242,243,245,.4)"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.55)">CAMERA</span></div>
+      <div style="border-radius:22px;background:#15171c;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:34px;height:34px;border-radius:9px;background:rgba(242,243,245,.4);transform:rotate(45deg)"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.55)">OBD</span></div>
+      <div style="border-radius:22px;background:#15171c;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:34px;height:20px;border-radius:5px;background:rgba(242,243,245,.4)"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.55)">CLIMATE</span></div>
+      <div style="border-radius:22px;background:#15171c;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:34px;height:34px;border-radius:50%;border:3px solid rgba(242,243,245,.4);box-sizing:border-box"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.55)">COMPASS</span></div>
+      <div style="border-radius:22px;background:#15171c;border:1px solid rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:34px;height:34px;border-radius:9px;border:3px solid rgba(242,243,245,.4);box-sizing:border-box"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.55)">TRIPS</span></div>
+      <div style="border-radius:22px;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center"><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.3)">+ ADD</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="dv-opt" id="1c">
+<div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>Instrument — driver-first typography, compass as a scrolling tape, map demoted to a strip</div>
+<div class="dv-card" style="width:1920px;height:720px;position:relative;background:#0a0a0a;font-family:Archivo,sans-serif;color:#f4f4f2;overflow:hidden">
+  <div style="position:absolute;inset:0;background:radial-gradient(140% 120% at 20% 0%,#17181a 0%,#0a0a0a 60%)"></div>
+
+  <div style="position:absolute;left:0;right:0;top:0;height:74px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:space-between;padding:0 52px;box-sizing:border-box">
+    <div style="font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.28em;color:rgba(244,244,242,.45)">SATURDAY 22 AUG · EVENING</div>
+    <div style="display:flex;gap:40px;font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.28em;color:rgba(244,244,242,.45)"><span>OUTSIDE 25°C</span><span>48.0011° N / 2.7068° E</span></div>
+  </div>
+
+  <div style="position:absolute;left:52px;top:118px;display:flex;align-items:flex-start;gap:64px">
+    <div>
+      <div style="font:600 210px/.78 Archivo,sans-serif;letter-spacing:-.06em;font-variant-numeric:tabular-nums">19:42</div>
+      <div style="display:flex;align-items:flex-end;gap:16px;margin-top:44px">
+        <div style="font:600 158px/.78 Archivo,sans-serif;letter-spacing:-.06em;color:#ff5c3a">0</div>
+        <div style="padding-bottom:18px;display:flex;flex-direction:column;gap:14px">
+          <span style="font:500 15px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(244,244,242,.4)">KM/H</span>
+          <span style="font:600 17px/1 Archivo,sans-serif;letter-spacing:.06em;color:#0a0a0a;background:#f4f4f2;padding:6px 13px;border-radius:4px;align-self:flex-start">DRIVE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="position:absolute;right:52px;top:118px;width:660px;display:flex;flex-direction:column;gap:22px">
+    <div style="position:relative;height:300px;border-radius:4px;overflow:hidden;background:#141b31;border:1px solid rgba(255,255,255,.08)">
+      <div style="position:absolute;inset:0;background:repeating-linear-gradient(58deg,rgba(255,255,255,.09) 0 3px,transparent 3px 104px),repeating-linear-gradient(-32deg,rgba(255,255,255,.05) 0 2px,transparent 2px 76px)"></div>
+      <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(6,8,16,.75) 100%)"></div>
+      <div style="position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;background:#ff5c3a;box-shadow:0 0 0 5px rgba(255,92,58,.2)"></div>
+      <div style="position:absolute;left:20px;bottom:18px;font:600 22px/1.2 Archivo,sans-serif;letter-spacing:-.01em">Rue de la Chaussée <span style="color:#ff5c3a">400 m</span></div>
+      <div style="position:absolute;right:20px;top:18px;font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(244,244,242,.55)">MAP</div>
+    </div>
+    <div style="border:1px solid rgba(255,255,255,.08);border-radius:4px;padding:20px 0 18px;overflow:hidden;position:relative">
+      <div style="font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(244,244,242,.4);padding:0 20px 16px">COMPASS · HEADING N 4°</div>
+      <div style="display:flex;gap:52px;padding-left:20px;font:500 20px/1 'IBM Plex Mono',monospace;color:rgba(244,244,242,.5);animation:drift 9s linear infinite">
+        <span>340</span><span style="color:#f4f4f2">N</span><span>020</span><span>040</span><span>060</span><span style="color:#f4f4f2">NE</span><span>100</span><span>120</span><span>140</span><span>160</span>
+      </div>
+      <div style="position:absolute;left:50%;top:52px;bottom:14px;width:2px;background:#ff5c3a"></div>
+      <div style="position:absolute;right:0;top:0;bottom:0;width:90px;background:linear-gradient(270deg,#0d0e10,transparent)"></div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:0;right:0;bottom:0;height:104px;border-top:1px solid rgba(255,255,255,.08);display:flex;align-items:stretch;padding:0 52px;box-sizing:border-box;gap:0">
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:12px;border-right:1px solid rgba(255,255,255,.08);color:#ff5c3a"><span style="width:9px;height:9px;background:#ff5c3a;border-radius:50%"></span><span style="font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.24em">HOME</span></div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,.08)"><span style="font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(244,244,242,.55)">PHONE</span></div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,.08)"><span style="font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(244,244,242,.55)">MEDIA</span></div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,.08)"><span style="font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(244,244,242,.55)">DRIVE</span></div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(255,255,255,.08)"><span style="font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(244,244,242,.55)">SETUP</span></div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center"><span style="font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(244,244,242,.55)">APPS</span></div>
+  </div>
+</div>
+</div>
+
+</div>
+<p class="dv-next">Try next: "build <a class="dv-oid" href="#1a">1a</a> as a working prototype with the dock switching views" · "give <a class="dv-oid" href="#1c">1c</a> the bento tiles from <a class="dv-oid" href="#1b">1b</a>" · "swap the amber accent for something cooler"</p>
+</section>
+
+</x-dc>
+</body>
+</html>

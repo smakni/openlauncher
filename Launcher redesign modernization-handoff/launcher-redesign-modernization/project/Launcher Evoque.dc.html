@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"><style>
+body{margin:0;background:#141517;font-family:Archivo,system-ui,sans-serif}
+a{color:#f0a83c}a:hover{color:#ffc46b}
+@keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.9}50%{transform:translate(-50%,-50%) scale(1.9);opacity:0}}
+@keyframes bar{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+</style></helmet>
+
+<div style="width:1920px;height:720px;position:relative;background:#0a0b0d;color:#f2f3f5;overflow:hidden;font-family:Archivo,sans-serif">
+
+  <sc-if value="{{ mapOnline }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute;inset:0;background:#141b31"></div>
+    <div style="position:absolute;inset:0;perspective:900px;perspective-origin:50% 30%;overflow:hidden">
+      <div style="position:absolute;left:-40%;right:-40%;top:-30%;bottom:-45%;transform:rotateX(58deg) translateZ(-60px);transform-origin:50% 40%;background:#141b31">
+        <div style="position:absolute;inset:0;background:repeating-linear-gradient(64deg,rgba(255,255,255,.07) 0 4px,transparent 4px 132px),repeating-linear-gradient(-28deg,rgba(255,255,255,.05) 0 3px,transparent 3px 96px),repeating-linear-gradient(64deg,rgba(255,255,255,.03) 0 26px,transparent 26px 210px)"></div>
+        <div style="position:absolute;left:34%;top:0;bottom:0;width:26px;background:rgba(255,255,255,.1);transform:skewX(-12deg)"></div>
+      </div>
+    </div>
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,20,.75) 0%,rgba(10,12,20,.15) 26%,transparent 46%)"></div>
+    <div style="position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 46%,transparent 30%,rgba(6,8,16,.72) 100%)"></div>
+
+    <div style="position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:150px;height:150px;border-radius:50%;background:rgba(240,168,60,.12);filter:blur(26px)"></div>
+    <div style="position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:120px;height:120px;border-radius:50%;border:1px solid rgba(240,168,60,.35);animation:pulse 3.2s ease-out infinite"></div>
+    <div style="position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);perspective:620px">
+      <div style="position:relative;width:96px;height:150px;transform:rotateX(56deg);transform-style:preserve-3d">
+        <div style="position:absolute;left:-26px;top:-14px;right:-26px;bottom:-14px;border-radius:50%;background:rgba(0,0,0,.5);filter:blur(14px);transform:translateZ(-14px)"></div>
+        <div style="position:absolute;left:-20px;top:20px;width:22px;height:38px;border-radius:7px;background:linear-gradient(90deg,#3a4250,#20252e);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16);transform:translateZ(10px)"></div>
+        <div style="position:absolute;right:-20px;top:20px;width:22px;height:38px;border-radius:7px;background:linear-gradient(90deg,#20252e,#3a4250);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16);transform:translateZ(10px)"></div>
+        <div style="position:absolute;left:-20px;bottom:14px;width:22px;height:38px;border-radius:7px;background:linear-gradient(90deg,#3a4250,#20252e);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16);transform:translateZ(10px)"></div>
+        <div style="position:absolute;right:-20px;bottom:14px;width:22px;height:38px;border-radius:7px;background:linear-gradient(90deg,#20252e,#3a4250);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16);transform:translateZ(10px)"></div>
+        <div style="position:absolute;inset:0;border-radius:26px 26px 20px 20px;background:linear-gradient(180deg,#ffc46b,#f0a83c 55%,#c9832a);transform:translateZ(30px);box-shadow:0 0 0 1px rgba(0,0,0,.35)"></div>
+        <div style="position:absolute;left:14px;right:14px;top:26px;height:62px;border-radius:14px;background:rgba(12,14,18,.55);transform:translateZ(38px)"></div>
+        <div style="position:absolute;left:20px;right:20px;top:6px;height:12px;border-radius:8px;background:rgba(255,255,255,.55);filter:blur(3px);transform:translateZ(38px)"></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ mapMissing }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:#101114"></div>
+    <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px)"></div>
+    <div style="position:absolute;inset:0;background:radial-gradient(110% 90% at 50% 44%,rgba(255,255,255,.05) 0%,transparent 60%)"></div>
+    <div style="position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:560px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px">
+      <div style="width:64px;height:64px;border-radius:50%;border:2px dashed rgba(242,243,245,.3);display:flex;align-items:center;justify-content:center"><div style="width:12px;height:12px;border-radius:50%;background:rgba(242,243,245,.45)"></div></div>
+      <div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(242,243,245,.4)">CARTE INDISPONIBLE · HORS LIGNE</div>
+      <div style="font:600 34px/1.15 Archivo,sans-serif;letter-spacing:-.02em">Zone Île-de-France non téléchargée</div>
+      <div style="font:400 15px/1.5 'IBM Plex Mono',monospace;color:rgba(242,243,245,.5)">Dernière position connue · 48.0011° N / 2.7068° E</div>
+      <sc-if value="{{ idle }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;gap:12px;margin-top:8px">
+          <button onClick="{{ startDownload }}" style="font:600 16px/1 Archivo,sans-serif;letter-spacing:.02em;padding:18px 28px;border-radius:12px;border:0;background:#f0a83c;color:#0a0b0d;cursor:pointer">Télécharger la zone · 184 Mo</button>
+          <button style="font:500 16px/1 Archivo,sans-serif;padding:18px 28px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:transparent;color:rgba(242,243,245,.75);cursor:pointer">Continuer sans carte</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ downloading }}" hint-placeholder-val="{{ false }}">
+        <div style="width:100%;margin-top:8px;display:flex;flex-direction:column;gap:12px">
+          <div style="height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden;position:relative"><div style="position:absolute;left:0;top:0;bottom:0;width:34%;border-radius:3px;background:#f0a83c;animation:bar 2.4s linear infinite"></div></div>
+          <div style="display:flex;justify-content:space-between;font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(242,243,245,.5)"><span>TÉLÉCHARGEMENT · 62 / 184 MO</span><span>WI-FI · 3 MIN</span></div>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <div style="position:absolute;left:0;right:0;top:0;height:190px;background:linear-gradient(#05070d 0%,rgba(5,7,13,0) 100%)"></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:250px;background:linear-gradient(rgba(5,7,13,0) 0%,#05070d 78%)"></div>
+
+  <div style="position:absolute;left:56px;top:44px;display:flex;flex-direction:column;gap:6px">
+    <div style="font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(242,243,245,.42)">SAMEDI 22 AOÛT · SOIRÉE</div>
+    <div style="font:600 92px/.9 Archivo,sans-serif;letter-spacing:-.035em;font-variant-numeric:tabular-nums">19:42</div>
+  </div>
+
+  <div style="position:absolute;right:56px;top:44px;display:flex;gap:56px;text-align:right">
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(242,243,245,.42);margin-bottom:12px">EXTÉRIEUR</div><div style="font:600 46px/1 Archivo,sans-serif;letter-spacing:-.02em">25°</div></div>
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(242,243,245,.42);margin-bottom:12px">CAP</div><div style="font:600 46px/1 Archivo,sans-serif;letter-spacing:-.02em">N 4°</div></div>
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(242,243,245,.42);margin-bottom:12px">POSITION</div><div style="font:400 15px/1.5 'IBM Plex Mono',monospace;color:rgba(242,243,245,.78)">48.0011° N<br>2.7068° E</div></div>
+  </div>
+
+  <div style="position:absolute;left:56px;bottom:150px;display:flex;align-items:flex-end;gap:18px">
+    <div style="font:600 132px/.8 Archivo,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums">0</div>
+    <div style="padding-bottom:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="font:500 14px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:rgba(242,243,245,.42)">KM/H</div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span style="font:600 15px/1 Archivo,sans-serif;padding:5px 11px;border-radius:6px;background:#f0a83c;color:#0a0b0d">D</span>
+        <span style="font:500 15px/1 'IBM Plex Mono',monospace;color:rgba(242,243,245,.3)">P R N</span>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute;right:56px;bottom:150px;width:430px;padding:22px 26px;border-radius:18px;background:rgba(18,20,26,.72);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(18px);display:flex;flex-direction:column;gap:12px">
+      <div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(242,243,245,.42)">PROCHAINE ÉTAPE</div>
+      <div style="font:600 30px/1.1 Archivo,sans-serif;letter-spacing:-.02em">Rue de la Chaussée</div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:500 16px/1 'IBM Plex Mono',monospace;color:#f0a83c">400 m</span><span style="font:500 16px/1 'IBM Plex Mono',monospace;color:rgba(242,243,245,.55)">12 min · 19:54</span></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ appsOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:rgba(5,7,13,.82);backdrop-filter:blur(26px);padding:44px 56px 190px;box-sizing:border-box;display:flex;flex-direction:column;gap:26px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between">
+        <div style="font:600 34px/1 Archivo,sans-serif;letter-spacing:-.02em">Applications</div>
+        <div style="font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:rgba(242,243,245,.4)">19:42 · 25° · APPUYER SUR HOME POUR FERMER</div>
+      </div>
+      <div style="flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(2,1fr);gap:16px">
+        <sc-for list="{{ apps }}" as="app" hint-placeholder-count="14">
+          <div style="border-radius:22px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
+            <div style="width:34px;height:34px;border-radius:9px;background:rgba(242,243,245,.7)"></div>
+            <span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.7)">{{ app.name }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <div style="position:absolute;left:50%;transform:translateX(-50%);bottom:38px;display:flex;gap:10px;padding:12px;border-radius:22px;background:rgba(18,20,26,.78);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(20px);z-index:5">
+    <div onClick="{{ goHome }}" style="width:88px;height:72px;border-radius:14px;background:#f0a83c;color:#0a0b0d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer"><div style="width:16px;height:16px;border-radius:4px;background:#0a0b0d"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em">HOME</span></div>
+    <div style="width:88px;height:72px;border-radius:14px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer"><div style="width:16px;height:16px;border-radius:50%;background:rgba(242,243,245,.75)"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.6)">PHONE</span></div>
+    <div style="width:88px;height:72px;border-radius:14px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer"><div style="width:16px;height:16px;border-radius:4px;background:rgba(242,243,245,.75)"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.6)">MEDIA</span></div>
+    <div style="width:88px;height:72px;border-radius:14px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer"><div style="width:16px;height:16px;background:rgba(242,243,245,.75);transform:rotate(45deg)"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.6)">DRIVE</span></div>
+    <div onClick="{{ toggleMap }}" style="width:88px;height:72px;border-radius:14px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer"><div style="width:16px;height:16px;border-radius:50%;border:2px solid rgba(242,243,245,.75);box-sizing:border-box"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.6)">SETUP</span></div>
+    <div onClick="{{ openApps }}" style="width:88px;height:72px;border-radius:14px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer"><div style="width:16px;height:4px;border-radius:2px;background:rgba(242,243,245,.75);box-shadow:0 6px 0 rgba(242,243,245,.75),0 -6px 0 rgba(242,243,245,.75)"></div><span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(242,243,245,.6)">APPS</span></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1920,&quot;height&quot;:720},&quot;mapState&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;online&quot;,&quot;offline&quot;,&quot;downloading&quot;],&quot;default&quot;:&quot;online&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Carte&quot;},&quot;showNavCard&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Carte&quot;}}">
+class Component extends DCLogic {
+  state = { view: 'home', map: null };
+  mapMode() { return this.state.map ?? this.props.mapState ?? 'online'; }
+  renderVals() {
+    const mode = this.mapMode();
+    const appsOpen = this.state.view === 'apps';
+    return {
+      mapOnline: mode === 'online',
+      mapMissing: mode !== 'online',
+      idle: mode === 'offline',
+      downloading: mode === 'downloading',
+      appsOpen,
+      showNav: (this.props.showNavCard ?? true) && mode === 'online' && !appsOpen,
+      apps: ['PHONE','MEDIA','DRIVE','SETUP','FILES','WEB','NAV','RADIO','CAMERA','OBD','CLIMATE','COMPASS','TRIPS','+ ADD'].map(name => ({ name })),
+      goHome: () => this.setState({ view: 'home' }),
+      openApps: () => this.setState({ view: 'apps' }),
+      startDownload: () => this.setState({ map: 'downloading' }),
+      toggleMap: () => this.setState({ map: this.mapMode() === 'online' ? 'offline' : 'online' })
+    };
+  }
+}
+</script>
+</body>
+</html>

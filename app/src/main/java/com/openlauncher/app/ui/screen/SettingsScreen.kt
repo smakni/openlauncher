@@ -1105,6 +1105,20 @@ fun SettingsScreen(
 
             SettingsDivider()
 
+            SettingsRow(
+                label    = "Search & Routing",
+                sublabel = "The search button, route line and guidance cards on the map",
+                icon     = Icons.Default.Navigation
+            ) {
+                Switch(
+                    checked = settings.searchRoutingEnabled,
+                    onCheckedChange = { onUpdate { copy(searchRoutingEnabled = it) } },
+                    colors = switchColors(accent)
+                )
+            }
+
+            SettingsDivider()
+
             SettingsButton(
                 label    = "Download Map Around Me",
                 sublabel = when (val d = mapDownload) {
@@ -1626,4 +1640,5 @@ private fun fontDisplayName(font: AppFont): String = when (font) {
     AppFont.SYSTEM          -> "System"
     AppFont.JETBRAINS_MONO  -> "JetBrains Mono"
     AppFont.SOURCE_CODE_PRO -> "Source Code Pro"
+    AppFont.JOST            -> "Jost"
 }

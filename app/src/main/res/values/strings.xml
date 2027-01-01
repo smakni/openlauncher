@@ -3,4 +3,35 @@
     <string name="app_name">Open Launcher</string>
     <string name="settings_label">Open Launcher Settings</string>
     <string name="media_label">Open Launcher Media</string>
+
+    <!-- Evoque dashboard (EvoqueHomeDashboard.kt) -->
+    <string name="time_period_morning">MORNING</string>
+    <string name="time_period_afternoon">AFTERNOON</string>
+    <string name="time_period_evening">EVENING</string>
+    <string name="time_period_night">NIGHT</string>
+    <string name="dashboard_outside">OUTSIDE</string>
+    <string name="dashboard_heading">HEADING</string>
+    <string name="dashboard_position">POSITION</string>
+    <string name="dashboard_unit_kmh">KM/H</string>
+    <string name="dashboard_unit_mph">MPH</string>
+    <string name="dashboard_temp_no_sensor">NO SENSOR ON THIS CAR</string>
+    <string name="dashboard_temp_can_silent">CAN SILENT</string>
+    <string name="dashboard_temp_can_disconnected">CAN NOT CONNECTED</string>
+    <string name="dashboard_temp_ice">ICE</string>
+    <string name="dashboard_temp_near_freezing">NEAR FREEZING</string>
+    <string name="dashboard_destination_label">DESTINATION</string>
+    <string name="dashboard_search_prompt">Search an address</string>
+
+    <!-- Active guidance (5c) -->
+    <string name="guidance_next_turn_label">NEXT TURN</string>
+    <string name="guidance_arriving">Arriving at destination</string>
+    <string name="guidance_end_route">END ROUTE</string>
+
+    <!-- Offline map area panel (4b/4c) -->
+    <string name="offline_map_eyebrow">MAP UNAVAILABLE · OFFLINE</string>
+    <string name="offline_map_heading">This area hasn\'t been downloaded</string>
+    <string name="offline_map_last_known">Last known position</string>
+    <string name="offline_map_download_action">Download this area</string>
+    <string name="downloading_progress">DOWNLOADING · %1$d%% · %2$d MB</string>
+    <string name="action_cancel">CANCEL</string>
 </resources>

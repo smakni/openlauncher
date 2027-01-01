@@ -37,6 +37,7 @@ class SettingsRepository(private val context: Context) {
         val SHOW_ALTIMETER     = booleanPreferencesKey("show_altimeter")
         val SHOW_SPEEDOMETER   = booleanPreferencesKey("show_speedometer")
         val SHORTCUTS_JSON     = stringPreferencesKey("shortcuts_json")
+        val RECENT_DESTINATIONS_JSON = stringPreferencesKey("recent_destinations_json")
         val WIDGET_LAYOUT_JSON = stringPreferencesKey("widget_layout_json")
         val CAR_PLAY_PACKAGE      = stringPreferencesKey("car_play_package")
         val ANDROID_AUTO_PACKAGE  = stringPreferencesKey("android_auto_package")
@@ -74,6 +75,7 @@ class SettingsRepository(private val context: Context) {
         val ROAD_SNAP_METRES      = intPreferencesKey("road_snap_metres")
         val OFFLINE_MAP_MAX_ZOOM  = intPreferencesKey("offline_map_max_zoom")
         val MAP_SHOW_PLACES       = booleanPreferencesKey("map_show_places")
+        val SEARCH_ROUTING_ENABLED = booleanPreferencesKey("search_routing_enabled")
         val SHOW_VEHICLE          = booleanPreferencesKey("show_vehicle")
         val SHOW_TEMPERATURE      = booleanPreferencesKey("show_temperature")
         val SHOW_FUEL             = booleanPreferencesKey("show_fuel")
@@ -101,6 +103,15 @@ class SettingsRepository(private val context: Context) {
                     )
                 }.getOrNull() ?: defaults.shortcuts
             } else defaults.shortcuts
+
+            val recentDestinations = prefs[Keys.RECENT_DESTINATIONS_JSON]?.let {
+                runCatching {
+                    gson.fromJson<List<com.openlauncher.app.util.SavedPlace>>(
+                        it,
+                        object : TypeToken<List<com.openlauncher.app.util.SavedPlace>>() {}.type
+                    )
+                }.getOrNull()
+            } ?: defaults.recentDestinations
 
             val widgetJson = prefs[Keys.WIDGET_LAYOUT_JSON]
             val widgets = if (widgetJson != null) {
@@ -136,6 +147,7 @@ class SettingsRepository(private val context: Context) {
                 showAltimeter   = prefs[Keys.SHOW_ALTIMETER]   ?: defaults.showAltimeter,
                 showSpeedometer = prefs[Keys.SHOW_SPEEDOMETER] ?: defaults.showSpeedometer,
                 shortcuts      = shortcuts,
+                recentDestinations = recentDestinations,
                 widgetLayout   = widgets,
                 carPlayPackage      = prefs[Keys.CAR_PLAY_PACKAGE]      ?: defaults.carPlayPackage,
                 androidAutoPackage  = prefs[Keys.ANDROID_AUTO_PACKAGE]  ?: defaults.androidAutoPackage,
@@ -178,6 +190,7 @@ class SettingsRepository(private val context: Context) {
                 offlineMapMaxZoom = prefs[Keys.OFFLINE_MAP_MAX_ZOOM]
                     ?: defaults.offlineMapMaxZoom,
                 mapShowPlaces    = prefs[Keys.MAP_SHOW_PLACES] ?: defaults.mapShowPlaces,
+                searchRoutingEnabled = prefs[Keys.SEARCH_ROUTING_ENABLED] ?: defaults.searchRoutingEnabled,
                 showVehicle      = prefs[Keys.SHOW_VEHICLE] ?: defaults.showVehicle,
                 showTemperature  = prefs[Keys.SHOW_TEMPERATURE] ?: defaults.showTemperature,
                 showFuel         = prefs[Keys.SHOW_FUEL] ?: defaults.showFuel,
@@ -226,6 +239,7 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.SHOW_ALTIMETER]     = s.showAltimeter
             prefs[Keys.SHOW_SPEEDOMETER]   = s.showSpeedometer
             prefs[Keys.SHORTCUTS_JSON]     = gson.toJson(s.shortcuts)
+            prefs[Keys.RECENT_DESTINATIONS_JSON] = gson.toJson(s.recentDestinations)
             prefs[Keys.WIDGET_LAYOUT_JSON] = gson.toJson(s.widgetLayout)
             prefs[Keys.CAR_PLAY_PACKAGE]      = s.carPlayPackage
             prefs[Keys.ANDROID_AUTO_PACKAGE]  = s.androidAutoPackage
@@ -262,6 +276,7 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.ROAD_SNAP_METRES]    = s.roadSnapMetres
             prefs[Keys.OFFLINE_MAP_MAX_ZOOM] = s.offlineMapMaxZoom
             prefs[Keys.MAP_SHOW_PLACES]     = s.mapShowPlaces
+            prefs[Keys.SEARCH_ROUTING_ENABLED] = s.searchRoutingEnabled
             prefs[Keys.SHOW_VEHICLE]        = s.showVehicle
             prefs[Keys.SHOW_TEMPERATURE]    = s.showTemperature
             prefs[Keys.SHOW_FUEL]           = s.showFuel

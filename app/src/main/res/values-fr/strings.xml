@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- app_name / settings_label / media_label intentionally left
+         untranslated: they're system-facing labels (launcher/shortcut
+         names), left as-is per the existing app-wide scope decision. -->
+
+    <!-- Evoque dashboard (EvoqueHomeDashboard.kt) -->
+    <string name="time_period_morning">MATIN</string>
+    <string name="time_period_afternoon">APRÈS-MIDI</string>
+    <string name="time_period_evening">SOIRÉE</string>
+    <string name="time_period_night">NUIT</string>
+    <string name="dashboard_outside">EXTÉRIEUR</string>
+    <string name="dashboard_heading">CAP</string>
+    <string name="dashboard_position">POSITION</string>
+    <string name="dashboard_unit_kmh">KM/H</string>
+    <string name="dashboard_unit_mph">MPH</string>
+    <string name="dashboard_temp_no_sensor">AUCUN CAPTEUR SUR CE VÉHICULE</string>
+    <string name="dashboard_temp_can_silent">CAN SILENCIEUX</string>
+    <string name="dashboard_temp_can_disconnected">CAN NON CONNECTÉ</string>
+    <string name="dashboard_temp_ice">VERGLAS</string>
+    <string name="dashboard_temp_near_freezing">PROCHE DU GEL</string>
+    <string name="dashboard_destination_label">DESTINATION</string>
+    <string name="dashboard_search_prompt">Rechercher une adresse</string>
+
+    <!-- Guidage actif (5c) -->
+    <string name="guidance_next_turn_label">PROCHAIN VIRAGE</string>
+    <string name="guidance_arriving">Arrivée à destination</string>
+    <string name="guidance_end_route">TERMINER L\'ITINÉRAIRE</string>
+
+    <!-- Offline map area panel (4b/4c) -->
+    <string name="offline_map_eyebrow">CARTE INDISPONIBLE · HORS LIGNE</string>
+    <string name="offline_map_heading">Cette zone n\'a pas été téléchargée</string>
+    <string name="offline_map_last_known">Dernière position connue</string>
+    <string name="offline_map_download_action">Télécharger cette zone</string>
+    <string name="downloading_progress">TÉLÉCHARGEMENT · %1$d%% · %2$d MO</string>
+    <string name="action_cancel">ANNULER</string>
+</resources>

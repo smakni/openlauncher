@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -61,9 +62,14 @@ fun Sidebar(
 ) {
     val isDayMode    = LocalDayMode.current
     val accent       = Color(settings.accentColor)
-    val sidebarBg    = if (isDayMode) Color(0xFFE0E0E0) else Color.Black.copy(alpha = 0.4f)
-    val iconInactive = if (isDayMode) Color(0xFF777777) else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f)
-    val dividerColor = if (isDayMode) Color(0xFFCCCCCC) else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.08f)
+    // This bar is the dock that floats over the Evoque home map (see
+    // MainActivity's isBottomBar branch) and is meant to read as glass, not
+    // a solid panel — no per-icon backdrop chip, just a bright, near-opaque
+    // glyph colour (NavButton/ShortcutSlot), which is contrasty enough on
+    // its own over the translucent fill.
+    val sidebarBg    = if (isDayMode) Color(0xFFE0E0E0) else Color.Black.copy(alpha = 0.24f)
+    val iconInactive = if (isDayMode) Color(0xFF2A2420) else Color(0xFFF7F4EE)
+    val dividerColor = if (isDayMode) Color(0xFFB8B4AC) else Color.White.copy(alpha = 0.16f)
     val density      = LocalDensity.current
     val slotSizePx   = with(density) { SLOT_SIZE.toPx() }
 
@@ -327,7 +333,10 @@ private fun ShortcutSlot(
                 )
             }
     ) {
-        val iconInactive = if (LocalDayMode.current) Color(0xFF777777) else Color(0xFF3A3A3A)
+        val isDay = LocalDayMode.current
+        // No backdrop chip — just a bright, fully-opaque glyph colour, high
+        // enough contrast on its own to read over the translucent dock.
+        val iconInactive = if (isDay) Color(0xFF2A2420) else Color(0xFFF7F4EE)
         val override = shortcut.customIconOverride
         when {
             override != null && override != DefaultShortcutIcon.NONE -> {
@@ -375,7 +384,7 @@ private fun ShortcutSlot(
                 Icon(
                     imageVector        = Icons.Default.Add,
                     contentDescription = "Add shortcut",
-                    tint               = if (LocalDayMode.current) Color(0xFFBBBBBB) else Color(0xFF252525),
+                    tint               = iconInactive.copy(alpha = 0.6f),
                     modifier           = Modifier.size(ICON_SIZE)
                 )
             }
@@ -511,9 +520,11 @@ private fun NavButton(
     isHorizontal: Boolean = false,
     onClick: () -> Unit
 ) {
-    val isDayMode = LocalDayMode.current
-    val activeIconColor = if (isDayMode) Color(0xFF111111) else Color.White
-    val activeBg = if (isDayMode) Color(0xFF000000).copy(alpha = 0.08f) else Color.White.copy(alpha = 0.06f)
+    // No backdrop chip, just colour: the active tab is the accent colour
+    // (same language as the gear/active-state accents elsewhere), inactive
+    // is a bright, near-opaque ink — both are contrasty enough on their own
+    // to read over the translucent dock without a disc behind them.
+    val activeIconColor = accent
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -521,7 +532,6 @@ private fun NavButton(
                 if (isHorizontal) Modifier.fillMaxHeight().width(SLOT_SIZE)
                 else              Modifier.fillMaxWidth().height(SLOT_SIZE)
             )
-            .background(if (isActive) activeBg else Color.Transparent)
             .clickable(onClick = onClick)
     ) {
         Icon(

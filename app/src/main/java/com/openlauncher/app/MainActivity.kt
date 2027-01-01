@@ -14,10 +14,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.openlauncher.app.data.DayNightMode
@@ -70,8 +72,6 @@ class MainActivity : ComponentActivity() {
             val nav            by vm.nav.collectAsStateWithLifecycle()
             val apps        by vm.apps.collectAsStateWithLifecycle()
             val appsLoading by vm.appsLoading.collectAsStateWithLifecycle()
-            val nowPlaying  by vm.nowPlaying.collectAsStateWithLifecycle()
-            val weather     by vm.weather.collectAsStateWithLifecycle()
             val location    by vm.location.collectAsStateWithLifecycle()
             val obdStatus   by vm.obdStatus.collectAsStateWithLifecycle()
             val mapDownload by vm.mapDownload.collectAsStateWithLifecycle()
@@ -84,20 +84,29 @@ class MainActivity : ComponentActivity() {
             }
             val vehicle     by vm.vehicle.collectAsStateWithLifecycle()
             val bearing     by vm.compassBearing.collectAsStateWithLifecycle()
-            val isWifi      by vm.isWifi.collectAsStateWithLifecycle()
-            val isData      by vm.isData.collectAsStateWithLifecycle()
             val isDayModeVM by vm.isDayMode.collectAsStateWithLifecycle()
-            val hardwareRadio by vm.hardwareRadio.collectAsStateWithLifecycle()
             val systemIsDark = isSystemInDarkTheme()
             val isDayMode = if (settings.dayNightMode == DayNightMode.SYSTEM) !systemIsDark else isDayModeVM
-            // Day mode is a key too: the style file carries the palette, so a
-            // switch between night and day has to rewrite it. Without that the
-            // map stayed black under a light interface.
-            val mapStyleUri = remember(settings.pmtilesUrl, settings.tileUrlTemplate, isDayMode) {
-                vm.mapStyleUri(isDayMode)
+            // Tilted and recoloured to the Evoque bronze/graphite palette
+            // (util/OfflineMapStore.recolourForEvoque) at all hours — the
+            // dashboard is a single hybrid theme now rather than one that
+            // swaps with day/night, so this no longer depends on isDayMode.
+            val mapStyleUri = remember(settings.pmtilesUrl, settings.tileUrlTemplate) {
+                vm.mapStyleUri(dayMode = false, tilted = true, warmPalette = true)
             }
             val pickerSlot      by vm.shortcutPickerSlot.collectAsStateWithLifecycle()
             val appPickerTarget by vm.appPickerTarget.collectAsStateWithLifecycle()
+            val searchQuery   by vm.searchQuery.collectAsStateWithLifecycle()
+            val searchResults by vm.searchResults.collectAsStateWithLifecycle()
+            val activeRoute   by vm.activeRoute.collectAsStateWithLifecycle()
+            val routeProgress by vm.routeProgress.collectAsStateWithLifecycle()
+            // The Settings kill switch only hides the button/cards in
+            // EvoqueHomeDashboard — this clears the underlying route too,
+            // so turning search/routing back on later doesn't resurrect a
+            // route that was active when it was switched off.
+            LaunchedEffect(settings.searchRoutingEnabled) {
+                if (!settings.searchRoutingEnabled) vm.cancelRoute()
+            }
 
             val bg             = if (settings.useCustomBackgroundColor) {
                 Color(settings.backgroundColor)
@@ -221,54 +230,43 @@ class MainActivity : ComponentActivity() {
                                 label    = "pane_transition"
                             ) { destination ->
                                 when (destination) {
-                                    NavDestination.HOME -> HomeScreen(
-                                        mapStyleUri         = mapStyleUri,
-                                        hasMapData          = hasMapData,
-                                        vehicle             = vehicle,
-                                        obdStatus           = obdStatus,
-                                        settings            = settings,
-                                        weather             = weather,
-                                        nowPlaying          = nowPlaying,
-                                        location            = location,
-                                        bearing             = bearing,
-                                        isWifi              = isWifi,
-                                        isData              = isData,
-                                        isDayMode           = isDayMode,
-                                        onPlayPause         = vm::playPause,
-                                        onNext              = vm::skipNext,
-                                        onPrev              = vm::skipPrev,
-                                        onLaunchCarPlay     = { vm.launchApp(settings.carPlayPackage) },
-                                        onLaunchAndroidAuto = { vm.launchApp(settings.androidAutoPackage) },
-                                        onAssignCarPlay     = { vm.startCarPlayPicker() },
-                                        onAssignAndroidAuto = { vm.startAndroidAutoPicker() },
-                                        onClearCarPlay      = { vm.clearCarPlayApp() },
-                                        onClearAndroidAuto  = { vm.clearAndroidAutoApp() },
-                                        onAssignPip         = { vm.startPipPicker() },
-                                        onClearPip          = { vm.clearPipApp() },
-                                        onLaunchPip         = { vm.launchApp(settings.pipAppPackage) },
-                                        onTapNowPlaying     = {
-                                            val pkg = nowPlaying?.controller?.packageName
-                                            if (!pkg.isNullOrEmpty()) vm.launchApp(pkg)
-                                        },
-                                        onUpdateWidget      = { id, sx, sy -> vm.updateWidgetConfig(id, sx, sy) },
-                                        onMoveWidget        = { id, gx, gy -> vm.moveWidgetConfig(id, gx, gy) },
-                                        onAddWidget         = { id -> vm.addWidget(id) },
-                                        onRemoveWidget      = { id -> vm.removeWidget(id) },
-                                        onSetClockStyle     = { style -> vm.updateSettings { copy(clockStyle = style) } },
-                                        onSetVitalsAsBars   = { asBars -> vm.updateSettings { copy(vitalsAsBars = asBars) } },
-                                        onSetSpeedometerDigitalOnly = { digital -> vm.updateSettings { copy(speedometerDigitalOnly = digital) } },
-                                        onSetSpeedometerShowTacho = { show -> vm.updateSettings { copy(speedometerShowTacho = show) } },
-                                        onSetSpeedometerShowGear = { show -> vm.updateSettings { copy(speedometerShowGear = show) } },
-                                        onUpdateSoundPad    = { idx, pad -> vm.updateSoundboardPad(idx, pad) },
-                                        hardwareRadio         = hardwareRadio,
-                                        onLaunchHardwareRadio = { vm.launchHardwareRadioApp() },
-                                        onStopHardwareRadio   = { vm.stopHardwareRadioApp() },
-                                        onRadioSeekUp         = { vm.radioSeekUp() },
-                                        onRadioSeekDown       = { vm.radioSeekDown() },
-                                        onRadioCycleFm        = { vm.radioCycleFm() },
-                                        onRadioSwitchAm       = { vm.radioSwitchAm() },
-                                        onRadioTune           = { band, freq -> vm.radioTune(band, freq) },
-                                        onAssignRadio         = { vm.startRadioPicker() }
+                                    // The old modular widget grid (Vitals, Trip
+                                    // Tracker, Soundboard, OBD/Vehicle detail,
+                                    // Fuel, Altimeter, Now Playing, PIP,
+                                    // CarPlay/Android Auto, hardware radio) has
+                                    // been retired from Home in favour of the
+                                    // fixed Evoque dashboard. The underlying
+                                    // view-model plumbing for those features
+                                    // (vm.playPause, vm.startPipPicker, the
+                                    // hardware-radio controls, widget-grid CRUD,
+                                    // etc.) is untouched and still runs — it's
+                                    // just not surfaced in the UI right now.
+                                    NavDestination.HOME -> EvoqueHomeDashboard(
+                                        settings              = settings,
+                                        location              = location,
+                                        bearing               = bearing,
+                                        vehicle               = vehicle,
+                                        mapStyleUri           = mapStyleUri,
+                                        hasMapData            = hasMapData,
+                                        mapDownloadState      = mapDownload,
+                                        accent                = accent,
+                                        onDownloadArea        = { vm.downloadMapAroundMe() },
+                                        onCancelDownload      = { vm.cancelMapDownload() },
+                                        onOpenSearch          = { vm.navigate(NavDestination.SEARCH) },
+                                        activeRoute           = activeRoute,
+                                        routeProgress         = routeProgress,
+                                        onCancelRoute         = { vm.cancelRoute() },
+                                        // OfflineRouter/OfflineGeocoder need a live MapLibreMap to
+                                        // query rendered features from (see their class docs) — this
+                                        // is how the view model, which has no map of its own, gets one.
+                                        onMapReady            = { map, w, h -> vm.setLiveMap(map, w, h) },
+                                        // The dock now floats over this screen
+                                        // (see the isBottomBar branch above)
+                                        // rather than reserving its own row, so
+                                        // the bottom-aligned readouts need the
+                                        // clearance added back by padding
+                                        // instead.
+                                        dockInset             = if (isBottomBar) 68.dp else 0.dp
                                     )
 
                                     NavDestination.APP_LIBRARY -> AppLibraryScreen(
@@ -289,6 +287,18 @@ class MainActivity : ComponentActivity() {
                                         onCarPlaySelect     = { app -> vm.assignPickerApp(app) }
                                     )
 
+                                    NavDestination.SEARCH -> SearchScreen(
+                                        query          = searchQuery,
+                                        results        = searchResults,
+                                        recents        = settings.recentDestinations,
+                                        accent         = accent,
+                                        onQueryChange  = { q -> vm.updateSearchQuery(q) },
+                                        onResultClick  = { result -> vm.startRoute(result) },
+                                        onRecentClick  = { place -> vm.startRouteToSaved(place) },
+                                        onRecentRemove = { place -> vm.removeRecentDestination(place) },
+                                        onClose        = { vm.navigate(NavDestination.HOME) }
+                                    )
+
                                     NavDestination.SETTINGS -> SettingsScreen(
                                         settings  = settings,
                                         accent    = accent,
@@ -304,7 +314,25 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
-                        if (isBottomBar) {
+                        if (nav == NavDestination.HOME && isBottomBar) {
+                            // The map is the whole point of this screen, so it
+                            // runs full-bleed under the dock rather than being
+                            // squeezed 68dp shorter to make room beside it —
+                            // that shrink was making an already-dark map read
+                            // as cramped on top of dark. The dock's own
+                            // background is already translucent (see Sidebar's
+                            // sidebarBg), so it reads as glass floating over
+                            // the map, which is what the design called for
+                            // anyway. Settings/Apps keep the space-sharing
+                            // layout below: those are lists, and a floating
+                            // dock over a list hides whatever sits under it.
+                            Box(modifier = Modifier.fillMaxSize()) {
+                                mainPane(Modifier.fillMaxSize())
+                                Box(modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                                    sidebarContent()
+                                }
+                            }
+                        } else if (isBottomBar) {
                             Column(modifier = Modifier.fillMaxSize()) {
                                 mainPane(Modifier.weight(1f).fillMaxWidth())
                                 androidx.compose.material3.HorizontalDivider(color = layoutDivColor)

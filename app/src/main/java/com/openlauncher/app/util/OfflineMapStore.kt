@@ -114,7 +114,11 @@ object OfflineMapStore {
         tilted: Boolean = false,
         showPlaces: Boolean = false,
         localTileTemplate: String = "",
-        dayMode: Boolean = false
+        dayMode: Boolean = false,
+        // The Evoque dashboard's bronze/graphite look. Independent of
+        // dayMode — it's a warm night palette, not a light one — so the two
+        // are mutually exclusive rather than combined.
+        warmPalette: Boolean = false
     ): String {
         val archive = installedPmTiles(context)
         // A tile template wins over everything: it is the only source the region
@@ -143,7 +147,14 @@ object OfflineMapStore {
         // both modes meant the URI never did: switching between day and night
         // rewrote the file under a name the renderer had already loaded, so the
         // map kept the palette it started with until the launcher was restarted.
-        val styleFile = File(baseDir(context), if (dayMode) "style-day.json" else "style-night.json")
+        val styleFile = File(
+            baseDir(context),
+            when {
+                dayMode     -> "style-day.json"
+                warmPalette -> "style-evoque.json"
+                else        -> "style-night.json"
+            }
+        )
         val json = context.assets.open("map-style.json").bufferedReader().use { it.readText() }
             .replace("\"url\": \"__PMTILES_URL__\"", sourceJson)
 
@@ -153,7 +164,11 @@ object OfflineMapStore {
         val withLayers = runCatching { withLayers(json, tilted, showPlaces) }.getOrDefault(json)
         // Recoloured after the layers are settled, so anything injected above is
         // caught by the same pass rather than needing its own light variant.
-        val patched = if (dayMode) recolourForDay(withLayers) else withLayers
+        val patched = when {
+            dayMode     -> recolourForDay(withLayers)
+            warmPalette -> recolourForEvoque(withLayers)
+            else        -> withLayers
+        }
         styleFile.writeText(patched)
         return "file://${styleFile.absolutePath}"
     }
@@ -276,6 +291,112 @@ object OfflineMapStore {
         "#9aa4b2" to "#5F5D66",  // road labels
         "#c3cbd6" to "#3A3940",  // place labels
         "#a8b2c0" to "#6B6A72"   // points of interest
+    )
+
+    /**
+     * Swaps the night palette for the Evoque handoff's bronze/graphite one.
+     *
+     * Same substitution approach as [recolourForDay] and for the same
+     * reason — one source style, recoloured, rather than a second file to
+     * keep in step by hand. This one stays a *night* palette (dark ground,
+     * light ink) rather than inverting like the day swap does; only the hue
+     * shifts, from cool blue-grey to warm bronze/graphite. The highway tier
+     * is recoloured to the exact bronze the handoff uses for the current
+     * street, so an active route reads the same way the mock draws it.
+     */
+    private fun recolourForEvoque(json: String): String {
+        var out = json
+        EVOQUE_PALETTE.forEach { (night, evoque) -> out = out.replace(night, evoque) }
+        return out
+    }
+
+    // The first attempt at this palette borrowed its hex values straight from
+    // the handoff mock's decorative div colours — chosen there for a single
+    // flat rectangle each, with its own border and shadow doing the work of
+    // separating it from its neighbours. Laid over an actual map, with roads
+    // and buildings and earth all touching, those colours turned out to sit
+    // within a few RGB points of each other: minor roads (#333b46-derived)
+    // barely lighter than the buildings around them, both barely lighter
+    // than the earth under both. The whole map read as one dark mass with no
+    // way to tell a street from a block. This version keeps the same warm
+    // hue but spaces the tiers out in brightness on purpose — roads have to
+    // clearly outshine the ground and buildings around them, the way they do
+    // on every other map style, or the map is illustration rather than
+    // information.
+    // One more brightness notch over the whole ground/building/road stack
+    // (background through major roads), on top of the contrast fix above —
+    // the tiers stayed correctly separated but the map read as too dark
+    // overall on the actual hardware. Highways/labels are already at full
+    // brightness and untouched.
+    //
+    // Third pass, after on-road daylight testing: the first two passes only
+    // fixed *relative* brightness between tiers, which is not what sun glare
+    // cares about. A panel showing mostly near-black (the background was
+    // #16130f, barely above RGB zero) has almost no light of its own to push
+    // back against direct sun on the glass — the eye reads the reflection,
+    // not the map, no matter how well the tiers above it are separated.
+    // This raises the floor on every ground/building tier by a further
+    // notch so the display actually has brightness to compete with, while
+    // keeping the same bronze hue and the tier ordering from the pass above.
+    //
+    // Fourth pass: still too dark in direct sun. Pushed every ground/
+    // building/road tier up again by roughly the same amount as the third
+    // pass on top of it — same hue, same ordering, just another step
+    // towards a panel that has real brightness to spend against the sun.
+    //
+    // Fifth pass: four small, similarly-sized steps in a row and still "way
+    // too dark" each time means the step size itself was the mistake, not
+    // the direction — nudging a touch further was never going to clear
+    // that bar. This jumps the whole ground/building/road stack by roughly
+    // 2-3x the size of any single earlier pass in one go, landing background
+    // in mid-grey-brown territory rather than one more shade of dark bronze.
+    // Same hue and tier ordering as every pass before it; highway/labels
+    // still untouched and still the brightest things on the map.
+    //
+    // Sixth pass: that overshot into "too light". Raising every tier by the
+    // same amount keeps the contrast *between* tiers but loses the feel of
+    // a dark map, since the ground brightened right along with the roads.
+    // Waze/Google's dark modes stay genuinely dark at the ground (roughly
+    // #1a1a1a-#212121) and get their punch from a big jump specifically at
+    // the roads, not from an overall wash of brightness. This pulled
+    // background/earth/landuse/buildings back down toward dark and widened
+    // the gap into the road tiers — right direction, but still guesswork on
+    // exactly how dark and how big a gap.
+    //
+    // Seventh pass: stopped guessing and anchored to Google Maps' actual
+    // "Night Mode" style — the most widely deployed dark map palette there
+    // is (road background #242f3e, roads #38414e, highway #746855, water
+    // #17263c in the original cool navy). Converted here by hue-rotating
+    // each colour from its navy ~215° to this theme's bronze ~32° while
+    // keeping its exact lightness and saturation, so the tier-to-tier
+    // brightness relationships — how much darker the ground is than the
+    // roads, how much further the highway jumps beyond that — are the ones
+    // that palette actually ships with, just recoloured rather than
+    // invented. Background lands at roughly 19% lightness (this theme's
+    // ground had been as low as ~11%), roads step up through the high-20s
+    // to mid-40s, and the existing bronze highway/label colours were left
+    // alone since they already sit in the same warm family Google's own
+    // khaki highway tier does.
+    private val EVOQUE_PALETTE = listOf(
+        "#12151a" to "#3a3024",  // background, and every label halo
+        "#1a1e25" to "#423627",  // earth
+        "#1e2530" to "#4a3c2c",  // landuse
+        "#16324a" to "#1f2d38",  // water — kept a distinct cool hue rather than
+                                  // another brown, so it still reads as water
+        "#252b34" to "#544434",  // buildings
+        "#2b323d" to "#5e4c3a",  // buildings, raised
+        "#333b46" to "#6e5a42",  // minor roads
+        "#454f5d" to "#80694c",  // medium roads
+        "#5b6675" to "#957b58",  // major roads
+        // Highways double as "the current street" in the handoff's active-
+        // guidance screen, drawn in the bronze accent rather than a neutral
+        // tone — so the tier that reads as "the road you're on" here is the
+        // same bronze used everywhere else for that idea.
+        "#7d8899" to "#c2a878",  // highways
+        "#4a5260" to "#594a39",  // boundaries
+        "#9aa4b2" to "#cabfa8",  // road labels
+        "#c3cbd6" to "#e4d7bd",  // place labels
+        "#a8b2c0" to "#b3a58c"   // points of interest
     )
 
     fun remove(context: Context, name: String): Boolean =

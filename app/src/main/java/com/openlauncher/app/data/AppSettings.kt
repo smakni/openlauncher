@@ -3,10 +3,11 @@ package com.openlauncher.app.data
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.openlauncher.app.model.FuelType
+import com.openlauncher.app.util.SavedPlace
 
 enum class ClockStyle { DIGITAL, ANALOG }
 enum class UnitSystem { METRIC, IMPERIAL }
-enum class AppFont { SYSTEM, JETBRAINS_MONO, SOURCE_CODE_PRO }
+enum class AppFont { SYSTEM, JETBRAINS_MONO, SOURCE_CODE_PRO, JOST }
 enum class DayNightMode { DARK, LIGHT, AUTO, SYSTEM }
 enum class SidebarPosition { LEFT, RIGHT, BOTTOM }
 enum class GradientDirection { TOP_TO_BOTTOM, LEFT_TO_RIGHT, DIAGONAL, RADIAL }
@@ -86,6 +87,8 @@ data class AppSettings(
     val showTelemetry: Boolean = true,
     val showNowPlaying: Boolean = true,
     val shortcuts: List<ShortcutConfig> = defaultShortcuts(),
+    // Most-recent-first, capped at write time — see LauncherViewModel.addRecentDestination.
+    val recentDestinations: List<SavedPlace> = emptyList(),
     val widgetLayout: List<WidgetConfig> = defaultWidgetLayout(),
     val carPlayPackage: String = "",
     val androidAutoPackage: String = "",
@@ -156,6 +159,12 @@ data class AppSettings(
     // Points of interest — shops, stations, parks. Off by default: at speed
     // they are clutter, and the road labels are what actually help.
     val mapShowPlaces: Boolean = false,
+    // Search + turn-by-turn routing (SearchScreen, the map's route line, the
+    // guidance cards). Both still viewport/region-limited (see
+    // OfflineRouter/OfflineGeocoder) and never tested against a real
+    // installed archive — a kill switch to fall straight back to the plain
+    // map if either misbehaves on the actual unit, without a rebuild.
+    val searchRoutingEnabled: Boolean = true,
     val showVehicle: Boolean = false,
     val showTemperature: Boolean = false,
     val showFuel: Boolean = false,

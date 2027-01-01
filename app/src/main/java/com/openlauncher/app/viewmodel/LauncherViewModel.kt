@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.database.ContentObserver
+import android.graphics.RectF
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
@@ -21,7 +22,6 @@ import com.openlauncher.app.data.GRID_ROWS
 import com.openlauncher.app.data.SettingsRepository
 import com.openlauncher.app.data.ShortcutConfig
 import com.openlauncher.app.data.SoundPadConfig
-import com.openlauncher.app.data.WeatherApi
 import com.openlauncher.app.data.activeWidgetIds
 import com.openlauncher.app.data.computeWidgetMove
 import com.openlauncher.app.data.defaultShortcuts
@@ -31,13 +31,18 @@ import com.openlauncher.app.model.NavDestination
 import com.openlauncher.app.model.NowPlayingState
 import com.openlauncher.app.model.ObdStatus
 import com.openlauncher.app.model.VehicleState
-import com.openlauncher.app.model.WeatherState
 import com.openlauncher.app.obd.ObdManager
 import com.openlauncher.app.service.MediaListenerService
 import com.openlauncher.app.util.LocationCompassManager
 import com.openlauncher.app.util.LocationData
+import com.openlauncher.app.util.RouteProgress
+import com.openlauncher.app.util.RouteResult
+import com.openlauncher.app.util.SavedPlace
+import com.openlauncher.app.util.SearchResult
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.maps.MapLibreMap
 
 /** Smallest heading change worth writing to storage, in degrees. */
 private const val BEARING_SAVE_DELTA = 10f
@@ -91,14 +96,20 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
      * Style URI with its tile source resolved. Rewritten on each call because an
      * archive can be imported, or the remote build changed, between calls.
      */
-    fun mapStyleUri(dayMode: Boolean = false): String = runCatching {
+    fun mapStyleUri(
+        dayMode: Boolean = false,
+        tilted: Boolean = false,
+        warmPalette: Boolean = false
+    ): String = runCatching {
         com.openlauncher.app.util.OfflineMapStore.resolvedStyleUri(
             getApplication(),
             settings.value.pmtilesUrl,
             settings.value.tileUrlTemplate,
+            tilted = tilted,
             showPlaces = settings.value.mapShowPlaces,
             localTileTemplate = localTileTemplate(),
-            dayMode = dayMode
+            dayMode = dayMode,
+            warmPalette = warmPalette
         )
     }.getOrDefault("")
 
@@ -229,6 +240,90 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     val nav: StateFlow<NavDestination> = _nav
 
     fun navigate(dest: NavDestination) { _nav.value = dest }
+
+    // ── Search & routing ──────────────────────────────────────────────────────
+    // Both OfflineRouter and OfflineGeocoder work from whatever the map has
+    // already rendered (see their class docs for why — no separate routing
+    // engine or search index), so both need a live MapLibreMap, which only
+    // exists once MapWidget has one. Set from MainActivity's onMapReady
+    // callback rather than built here, since this view model has no map of
+    // its own to build one from.
+    private val _liveMap = MutableStateFlow<MapLibreMap?>(null)
+    private val _liveMapViewport = MutableStateFlow(RectF())
+
+    fun setLiveMap(map: MapLibreMap, widthPx: Int, heightPx: Int) {
+        _liveMap.value = map
+        _liveMapViewport.value = RectF(0f, 0f, widthPx.toFloat(), heightPx.toFloat())
+    }
+
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery
+
+    private val _searchResults = MutableStateFlow<List<SearchResult>>(emptyList())
+    val searchResults: StateFlow<List<SearchResult>> = _searchResults
+
+    /**
+     * Searches synchronously against currently-rendered features — see
+     * OfflineGeocoder's class doc for why results are limited to the area
+     * the map has actually drawn. Re-run on every keystroke, same as
+     * AppLibraryScreen's existing app-name filter; the feature-query this
+     * runs is cheap because it reads geometry MapLibre already has on
+     * screen rather than touching storage.
+     */
+    fun updateSearchQuery(query: String) {
+        _searchQuery.value = query
+        val map = _liveMap.value
+        val fix = locationMgr.location.value
+        _searchResults.value = if (map != null && fix != null && query.isNotBlank()) {
+            runCatching {
+                com.openlauncher.app.util.OfflineGeocoder.search(
+                    getApplication(), map, query, LatLng(fix.latitude, fix.longitude), _liveMapViewport.value
+                )
+            }.getOrDefault(emptyList())
+        } else emptyList()
+    }
+
+    private val _activeRoute = MutableStateFlow<RouteResult?>(null)
+    val activeRoute: StateFlow<RouteResult?> = _activeRoute
+
+    /** Null while no route is active, or while a fix hasn't arrived yet. */
+    val routeProgress: StateFlow<RouteProgress?> = combine(_activeRoute, locationMgr.location) { route, fix ->
+        if (route == null || fix == null) null
+        else com.openlauncher.app.util.OfflineRouter.progress(route, LatLng(fix.latitude, fix.longitude))
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun startRoute(destination: SearchResult) {
+        routeTo(destination.position)
+        addRecentDestination(SavedPlace(destination.name, destination.position.latitude, destination.position.longitude))
+    }
+
+    fun startRouteToSaved(place: SavedPlace) {
+        routeTo(LatLng(place.latitude, place.longitude))
+    }
+
+    private fun routeTo(destination: LatLng) {
+        val map = _liveMap.value ?: return
+        val fix = locationMgr.location.value ?: return
+        _activeRoute.value = com.openlauncher.app.util.OfflineRouter.route(
+            getApplication(), map, LatLng(fix.latitude, fix.longitude), destination, _liveMapViewport.value
+        )
+        _nav.value = NavDestination.HOME
+    }
+
+    fun cancelRoute() {
+        _activeRoute.value = null
+    }
+
+    private fun addRecentDestination(place: SavedPlace) {
+        updateSettings {
+            val deduped = recentDestinations.filterNot { it.label == place.label }
+            copy(recentDestinations = (listOf(place) + deduped).take(8))
+        }
+    }
+
+    fun removeRecentDestination(place: SavedPlace) {
+        updateSettings { copy(recentDestinations = recentDestinations.filterNot { it == place }) }
+    }
 
     // ── Shortcut picker ───────────────────────────────────────────────────────
     private val _shortcutPickerSlot = MutableStateFlow<Int?>(null)
@@ -550,38 +645,6 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     fun skipNext() { nowPlaying.value?.controller?.transportControls?.skipToNext() }
     fun skipPrev() { nowPlaying.value?.controller?.transportControls?.skipToPrevious() }
-
-    // ── Weather ───────────────────────────────────────────────────────────────
-    private val _weather = MutableStateFlow<WeatherState?>(null)
-    val weather: StateFlow<WeatherState?> = _weather
-
-    private val _weatherError = MutableStateFlow<String?>(null)
-    val weatherError: StateFlow<String?> = _weatherError
-
-    private var weatherJob: Job? = null
-
-    fun fetchWeather(lat: Double, lon: Double, metric: Boolean) {
-        weatherJob?.cancel()
-        weatherJob = viewModelScope.launch {
-            try {
-                // Always request celsius — the state stores celsius and the widget
-                // converts for display, so requesting fahrenheit just round-tripped
-                // the value through two lossy conversions
-                val resp = WeatherApi.service.getForecast(lat, lon, temperatureUnit = "celsius")
-                resp.currentWeather?.let { cw ->
-                    _weather.value = WeatherState(
-                        temperatureCelsius = cw.temperature,
-                        weatherCode       = cw.weathercode,
-                        windspeedKmh      = cw.windspeed,
-                        isDay             = cw.isDay == 1
-                    )
-                }
-                _weatherError.value = null
-            } catch (e: Exception) {
-                _weatherError.value = e.message
-            }
-        }
-    }
 
     // ── Location & Compass ────────────────────────────────────────────────────
     val location: StateFlow<LocationData?> = locationMgr.location
@@ -920,21 +983,6 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 .collect { (enabled, mac, fuelType) ->
                     if (enabled && mac.isNotBlank()) obdMgr.start(mac, fuelType) else obdMgr.stop()
                 }
-        }
-        // Fetch weather on first location fix, then every 30 minutes.
-        // The minute ticker covers the parked case where no location updates arrive.
-        viewModelScope.launch {
-            var lastFetchMs = 0L
-            merge(
-                locationMgr.location.filterNotNull(),
-                minuteTicker.mapNotNull { locationMgr.location.value }
-            ).collect { loc ->
-                val now = System.currentTimeMillis()
-                if (now - lastFetchMs >= 30 * 60 * 1_000L) {
-                    lastFetchMs = now
-                    fetchWeather(loc.latitude, loc.longitude, settings.value.unitSystem.name == "METRIC")
-                }
-            }
         }
     }
 }

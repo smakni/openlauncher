@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics=""><meta name="design_doc_mode" content="canvas"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""><link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet"><style>
+body{margin:0;background:#f0eee9;font-family:Jost,system-ui,sans-serif}
+a{color:#2a78d6}a:hover{color:#1b5aa8}
+.dv-turn{padding:40px 44px 32px;scroll-margin-top:16px}
+.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 20px}
+.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}
+.dv-tname{font:600 13px/1.2 Jost,system-ui,sans-serif;color:#1a1a1a}
+.dv-opts{display:flex;flex-direction:column;gap:34px;align-items:flex-start}
+.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}
+.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}
+.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 Jost,system-ui,sans-serif;color:rgba(0,0,0,.55)}
+.dv-card{max-width:100%;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}
+.dv-opt:target .dv-oid{background:#2a78d6;color:#fff}
+.dv-next{margin:22px 0 0;font:12px/1.5 Jost,system-ui,sans-serif;color:rgba(0,0,0,.5)}
+</style></helmet>
+
+<section class="dv-turn" id="t5">
+<div class="dv-thd"><a class="dv-tid" href="#t5">5</a><span class="dv-tname">Icône véhicule minimale · navigation : sans itinéraire, recherche, guidage</span></div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="5a">
+<div class="dv-olabel"><a class="dv-oid" href="#5a">5a</a>Carte sans itinéraire — aucune destination active</div>
+<div class="dv-card" style="width:1920px;height:720px;position:relative;background:#0b0a09;color:#ece8e1;overflow:hidden;font-family:Jost,sans-serif">
+  <div style="position:absolute;inset:0;background:#12110f"></div>
+  <div style="position:absolute;inset:0;perspective:800px;perspective-origin:50% 50%;overflow:hidden">
+    <div style="position:absolute;left:-100%;right:-100%;top:-220%;bottom:0;transform:rotateX(66deg);transform-origin:50% 100%;transform-style:preserve-3d;background:#12110f">
+      <div style="position:absolute;bottom:1180px;left:50%;margin-left:-2400px;width:1500px;height:520px;border-radius:220px 160px 260px 140px;background:#181910"></div>
+      <div style="position:absolute;bottom:260px;left:50%;margin-left:1500px;width:1300px;height:600px;border-radius:200px 260px 150px 220px;background:#181910"></div>
+
+      <div style="position:absolute;bottom:140px;left:0;right:0;height:96px;background:#3b3733"></div>
+      <div style="position:absolute;bottom:560px;left:0;right:0;height:74px;background:#33302c"></div>
+      <div style="position:absolute;bottom:1120px;left:0;right:0;height:52px;background:#2e2b28"></div>
+      <div style="position:absolute;bottom:1760px;left:0;right:0;height:36px;background:#2a2724"></div>
+
+      <div style="position:absolute;bottom:0;left:50%;margin-left:-430px;width:64px;height:2304px;background:#2e2b28"></div>
+      <div style="position:absolute;bottom:0;left:50%;margin-left:366px;width:64px;height:2304px;background:#2e2b28"></div>
+
+      <div style="position:absolute;bottom:0;left:50%;margin-left:-95px;width:190px;height:2304px;background:#3b3733"></div>
+      
+
+      <div style="position:absolute;bottom:150px;left:50%;margin-left:-560px;width:380px;height:300px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:150px;left:50%;margin-left:190px;width:320px;height:300px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:580px;left:50%;margin-left:-530px;width:340px;height:460px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:580px;left:50%;margin-left:200px;width:300px;height:460px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:1140px;left:50%;margin-left:-500px;width:300px;height:540px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:1140px;left:50%;margin-left:210px;width:260px;height:540px;background:#1d1a17"></div>
+
+      <div style="position:absolute;bottom:1520px;left:50%;margin-left:-1180px;transform:rotateX(-66deg);transform-origin:bottom center;font:400 62px/1 Jost,sans-serif;letter-spacing:.06em;color:rgba(236,232,225,.6);white-space:nowrap">Rue de la Chaussée</div>
+      <div style="position:absolute;bottom:1240px;left:50%;margin-left:-1750px;transform:rotateX(-66deg);transform-origin:bottom center;font:400 68px/1 Jost,sans-serif;letter-spacing:.06em;color:rgba(200,186,160,.5);white-space:nowrap">Parc Leclerc</div>
+    </div>
+  </div>
+  <div style="position:absolute;inset:0;background:linear-gradient(180deg,#0b0a09 0%,#0b0a09 14%,rgba(11,10,9,.75) 20%,rgba(11,10,9,.15) 30%,transparent 46%)"></div>
+  <div style="position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 48%,transparent 32%,rgba(10,9,8,.7) 100%)"></div>
+  <div style="position:absolute;left:50%;top:68%;transform:translate(-50%,-50%);perspective:900px">
+    <div style="position:relative;width:140px;height:300px;transform:rotateX(66deg);transform-style:preserve-3d">
+      <div style="position:absolute;left:50%;bottom:34px;margin-left:-46px;width:92px;height:184px;transform-style:preserve-3d">
+        <div style="position:absolute;left:10px;right:10px;top:24px;bottom:10px;border-radius:50%;background:rgba(0,0,0,.5);filter:blur(13px)"></div>
+        <div style="position:absolute;inset:0;clip-path:polygon(50% 0%,100% 100%,50% 78%,0% 100%);background:#0b0a09;transform:translateZ(6px)"></div>
+        <div style="position:absolute;left:5px;right:5px;top:9px;bottom:5px;clip-path:polygon(50% 0%,100% 100%,50% 78%,0% 100%);background:#c2a878;transform:translateZ(16px)"></div>
+      </div>
+    </div>
+  </div>
+  
+  <div style="position:absolute;left:56px;top:44px;display:flex;flex-direction:column;gap:8px">
+    <div style="font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42)">SAMEDI 22 AOÛT · SOIRÉE</div>
+    <div style="font:300 92px/.9 Jost,sans-serif;font-variant-numeric:tabular-nums">19:42</div>
+  </div>
+  <div style="position:absolute;right:56px;top:44px;display:flex;gap:56px;text-align:right">
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42);margin-bottom:12px">EXTÉRIEUR</div><div style="font:300 46px/1 Jost,sans-serif">25°</div></div>
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42);margin-bottom:12px">CAP</div><div style="font:300 46px/1 Jost,sans-serif">N 4°</div></div>
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42);margin-bottom:12px">POSITION</div><div style="font:400 15px/1.5 'IBM Plex Mono',monospace;color:rgba(236,232,225,.78)">48.0011° N<br>2.7068° E</div></div>
+  </div>
+  <div style="position:absolute;left:56px;bottom:158px;display:flex;align-items:flex-end;gap:18px">
+    <div style="font:300 132px/.8 Jost,sans-serif;font-variant-numeric:tabular-nums">0</div>
+    <div style="padding-bottom:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="font:500 14px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:rgba(236,232,225,.42)">KM/H</div>
+      <div style="display:flex;gap:8px;align-items:center"><span style="font:500 15px/1 Jost,sans-serif;letter-spacing:.08em;padding:5px 11px;border-radius:4px;background:#c2a878;color:#0b0a09">D</span><span style="font:500 15px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.3)">P R N</span></div>
+    </div>
+  </div>
+  <div style="position:absolute;right:56px;bottom:158px;width:430px;padding:22px 26px;border-radius:6px;background:rgba(20,18,16,.72);border:1px solid rgba(236,232,225,.1);backdrop-filter:blur(18px);display:flex;flex-direction:column;gap:12px">
+    <div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42)">AUCUNE DESTINATION</div>
+    <div style="font:400 26px/1.15 Jost,sans-serif;letter-spacing:.01em">Rechercher une adresse</div>
+    <div style="font:400 14px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.45)">DOMICILE · 18 MIN</div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(180deg,rgba(8,7,6,0) 0%,rgba(8,7,6,.72) 45%,rgba(8,7,6,.95) 100%);display:flex;align-items:flex-end;justify-content:center;gap:64px;padding-bottom:30px;box-sizing:border-box">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;background:#c2a878;display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:3px;background:#0b0a09"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:#ece8e1">ACCUEIL</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,232,225,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:50%;background:rgba(236,232,225,.8)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">TÉLÉPHONE</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,232,225,.16);display:flex;align-items:center;justify-content:center"><div style="width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:13px solid rgba(236,232,225,.8);margin-left:3px"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">MÉDIA</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,232,225,.16);display:flex;align-items:center;justify-content:center"><div style="width:13px;height:13px;background:rgba(236,232,225,.8);transform:rotate(45deg)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">CONDUITE</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,232,225,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:50%;border:2px solid rgba(236,232,225,.8);box-sizing:border-box"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">RÉGLAGES</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,232,225,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:3px;border-radius:2px;background:rgba(236,232,225,.8);box-shadow:0 5px 0 rgba(236,232,225,.8),0 -5px 0 rgba(236,232,225,.8)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">APPS</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="dv-opt" id="5b">
+<div class="dv-olabel"><a class="dv-oid" href="#5b">5b</a>Recherche d’adresse</div>
+<div class="dv-card" style="width:1920px;height:720px;position:relative;background:#0b0a09;color:#ece8e1;overflow:hidden;font-family:Jost,sans-serif">
+  <div style="position:absolute;inset:0;background:#12110f"></div>
+  <div style="position:absolute;inset:0;perspective:800px;perspective-origin:50% 50%;overflow:hidden">
+    <div style="position:absolute;left:-100%;right:-100%;top:-220%;bottom:0;transform:rotateX(66deg);transform-origin:50% 100%;transform-style:preserve-3d;background:#12110f">
+      <div style="position:absolute;bottom:1180px;left:50%;margin-left:-2400px;width:1500px;height:520px;border-radius:220px 160px 260px 140px;background:#181910"></div>
+      <div style="position:absolute;bottom:260px;left:50%;margin-left:1500px;width:1300px;height:600px;border-radius:200px 260px 150px 220px;background:#181910"></div>
+
+      <div style="position:absolute;bottom:140px;left:0;right:0;height:96px;background:#3b3733"></div>
+      <div style="position:absolute;bottom:560px;left:0;right:0;height:74px;background:#33302c"></div>
+      <div style="position:absolute;bottom:1120px;left:0;right:0;height:52px;background:#2e2b28"></div>
+      <div style="position:absolute;bottom:1760px;left:0;right:0;height:36px;background:#2a2724"></div>
+
+      <div style="position:absolute;bottom:0;left:50%;margin-left:-430px;width:64px;height:2304px;background:#2e2b28"></div>
+      <div style="position:absolute;bottom:0;left:50%;margin-left:366px;width:64px;height:2304px;background:#2e2b28"></div>
+
+      <div style="position:absolute;bottom:0;left:50%;margin-left:-95px;width:190px;height:2304px;background:#3b3733"></div>
+      
+
+      <div style="position:absolute;bottom:150px;left:50%;margin-left:-560px;width:380px;height:300px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:150px;left:50%;margin-left:190px;width:320px;height:300px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:580px;left:50%;margin-left:-530px;width:340px;height:460px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:580px;left:50%;margin-left:200px;width:300px;height:460px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:1140px;left:50%;margin-left:-500px;width:300px;height:540px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:1140px;left:50%;margin-left:210px;width:260px;height:540px;background:#1d1a17"></div>
+
+      <div style="position:absolute;bottom:1520px;left:50%;margin-left:-1180px;transform:rotateX(-66deg);transform-origin:bottom center;font:400 62px/1 Jost,sans-serif;letter-spacing:.06em;color:rgba(236,232,225,.6);white-space:nowrap">Rue de la Chaussée</div>
+      <div style="position:absolute;bottom:1240px;left:50%;margin-left:-1750px;transform:rotateX(-66deg);transform-origin:bottom center;font:400 68px/1 Jost,sans-serif;letter-spacing:.06em;color:rgba(200,186,160,.5);white-space:nowrap">Parc Leclerc</div>
+    </div>
+  </div>
+  <div style="position:absolute;inset:0;background:linear-gradient(180deg,#0b0a09 0%,#0b0a09 14%,rgba(11,10,9,.75) 20%,rgba(11,10,9,.15) 30%,transparent 46%)"></div>
+  <div style="position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 48%,transparent 32%,rgba(10,9,8,.7) 100%)"></div>
+  <div style="position:absolute;inset:0;background:rgba(9,8,7,.82);backdrop-filter:blur(20px)"></div>
+  <div style="position:absolute;left:56px;top:52px;right:56px;bottom:150px;display:grid;grid-template-columns:1fr 460px;gap:56px">
+    <div style="display:flex;flex-direction:column;gap:22px">
+      <div style="display:flex;align-items:center;gap:18px;padding:26px 28px;border-radius:6px;background:rgba(236,232,225,.06);border:1px solid rgba(194,168,120,.4)">
+        <div style="width:16px;height:16px;border-radius:50%;border:2px solid rgba(236,232,225,.6);box-sizing:border-box"></div>
+        <div style="font:300 34px/1 Jost,sans-serif;letter-spacing:.01em">Rue de la Chauss</div>
+        <div style="width:2px;height:34px;background:#c2a878"></div>
+        <div style="margin-left:auto;font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:rgba(236,232,225,.4)">DICTER</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px;border-radius:6px;background:rgba(194,168,120,.12);border:1px solid rgba(194,168,120,.35)">
+        <div style="display:flex;flex-direction:column;gap:7px"><div style="font:400 24px/1 Jost,sans-serif;letter-spacing:.01em">Rue de la Chaussée</div><div style="font:400 14px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.45)">Villiers-sur-Marne · 94350</div></div>
+        <div style="font:500 16px/1 'IBM Plex Mono',monospace;color:#c2a878">400 m</div>
+      </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px;border-radius:6px;background:rgba(236,232,225,.04);border:1px solid rgba(236,232,225,.08)">
+        <div style="display:flex;flex-direction:column;gap:7px"><div style="font:400 24px/1 Jost,sans-serif;letter-spacing:.01em">Rue de la Chaussée d’Antin</div><div style="font:400 14px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.45)">Paris 9e · 75009</div></div>
+        <div style="font:500 16px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.5)">24 km</div>
+      </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px;border-radius:6px;background:rgba(236,232,225,.04);border:1px solid rgba(236,232,225,.08)">
+        <div style="display:flex;flex-direction:column;gap:7px"><div style="font:400 24px/1 Jost,sans-serif;letter-spacing:.01em">Chemin de la Chaussée</div><div style="font:400 14px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.45)">Noisy-le-Grand · 93160</div></div>
+        <div style="font:500 16px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.5)">6,2 km</div>
+      </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px;border-radius:6px;background:rgba(236,232,225,.04);border:1px solid rgba(236,232,225,.08)">
+        <div style="display:flex;flex-direction:column;gap:7px"><div style="font:400 24px/1 Jost,sans-serif;letter-spacing:.01em">Pharmacie Perrot Leclerc</div><div style="font:400 14px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.45)">Rue de la Chaussée · Ouvert</div></div>
+        <div style="font:500 16px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.5)">450 m</div>
+      </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px">
+      
+      
+      <div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.4);margin-top:14px">RÉCENTS</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px;border-radius:6px;background:rgba(236,232,225,.04);border:1px solid rgba(236,232,225,.08)">
+        <div style="display:flex;flex-direction:column;gap:7px"><div style="font:400 24px/1 Jost,sans-serif;letter-spacing:.01em">Domicile</div><div style="font:400 14px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.45)">12 Rue des Vignes</div></div>
+        <div style="font:500 16px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.5)">18 min</div>
+      </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:22px 26px;border-radius:6px;background:rgba(236,232,225,.04);border:1px solid rgba(236,232,225,.08)">
+        <div style="display:flex;flex-direction:column;gap:7px"><div style="font:400 24px/1 Jost,sans-serif;letter-spacing:.01em">Gare de Villiers</div><div style="font:400 14px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.45)">Place de la Gare</div></div>
+        <div style="font:500 16px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.5)">7 min</div>
+      </div>
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(180deg,rgba(8,7,6,0) 0%,rgba(8,7,6,.72) 45%,rgba(8,7,6,.95) 100%);display:flex;align-items:flex-end;justify-content:center;gap:64px;padding-bottom:30px;box-sizing:border-box">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,232,225,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:3px;background:rgba(236,232,225,.8)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">ACCUEIL</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,232,225,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:50%;background:rgba(236,232,225,.8)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">TÉLÉPHONE</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,232,225,.16);display:flex;align-items:center;justify-content:center"><div style="width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:13px solid rgba(236,232,225,.8);margin-left:3px"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">MÉDIA</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,232,225,.16);display:flex;align-items:center;justify-content:center"><div style="width:13px;height:13px;background:rgba(236,232,225,.8);transform:rotate(45deg)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">CONDUITE</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,232,225,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:50%;border:2px solid rgba(236,232,225,.8);box-sizing:border-box"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">RÉGLAGES</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;background:#c2a878;display:flex;align-items:center;justify-content:center"><div style="width:14px;height:3px;border-radius:2px;background:#0b0a09;box-shadow:0 5px 0 #0b0a09,0 -5px 0 #0b0a09"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:#ece8e1">APPS</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="dv-opt" id="5c">
+<div class="dv-olabel"><a class="dv-oid" href="#5c">5c</a>Guidage actif — itinéraire tracé</div>
+<div class="dv-card" style="width:1920px;height:720px;position:relative;background:#0b0a09;color:#ece8e1;overflow:hidden;font-family:Jost,sans-serif">
+  <div style="position:absolute;inset:0;background:#12110f"></div>
+  <div style="position:absolute;inset:0;perspective:800px;perspective-origin:50% 50%;overflow:hidden">
+    <div style="position:absolute;left:-100%;right:-100%;top:-220%;bottom:0;transform:rotateX(66deg);transform-origin:50% 100%;transform-style:preserve-3d;background:#12110f">
+      <div style="position:absolute;bottom:1180px;left:50%;margin-left:-2400px;width:1500px;height:520px;border-radius:220px 160px 260px 140px;background:#181910"></div>
+      <div style="position:absolute;bottom:260px;left:50%;margin-left:1500px;width:1300px;height:600px;border-radius:200px 260px 150px 220px;background:#181910"></div>
+
+      <div style="position:absolute;bottom:140px;left:0;right:0;height:96px;background:#3b3733"></div>
+      <div style="position:absolute;bottom:560px;left:0;right:0;height:74px;background:#33302c"></div>
+      <div style="position:absolute;bottom:1120px;left:0;right:0;height:52px;background:#2e2b28"></div>
+      <div style="position:absolute;bottom:1760px;left:0;right:0;height:36px;background:#2a2724"></div>
+
+      <div style="position:absolute;bottom:0;left:50%;margin-left:-430px;width:64px;height:2304px;background:#2e2b28"></div>
+      <div style="position:absolute;bottom:0;left:50%;margin-left:366px;width:64px;height:2304px;background:#2e2b28"></div>
+
+      <div style="position:absolute;bottom:0;left:50%;margin-left:-95px;width:190px;height:2304px;background:#3b3733"></div>
+      <div style="position:absolute;bottom:0;left:50%;margin-left:-52px;width:104px;height:2304px;background:linear-gradient(0deg,rgba(194,168,120,.9),rgba(194,168,120,.4));box-shadow:0 0 60px rgba(194,168,120,.3)"></div>
+
+      <div style="position:absolute;bottom:150px;left:50%;margin-left:-560px;width:380px;height:300px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:150px;left:50%;margin-left:190px;width:320px;height:300px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:580px;left:50%;margin-left:-530px;width:340px;height:460px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:580px;left:50%;margin-left:200px;width:300px;height:460px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:1140px;left:50%;margin-left:-500px;width:300px;height:540px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:1140px;left:50%;margin-left:210px;width:260px;height:540px;background:#1d1a17"></div>
+
+      <div style="position:absolute;bottom:1520px;left:50%;margin-left:-1180px;transform:rotateX(-66deg);transform-origin:bottom center;font:400 62px/1 Jost,sans-serif;letter-spacing:.06em;color:rgba(236,232,225,.6);white-space:nowrap">Rue de la Chaussée</div>
+      <div style="position:absolute;bottom:1240px;left:50%;margin-left:-1750px;transform:rotateX(-66deg);transform-origin:bottom center;font:400 68px/1 Jost,sans-serif;letter-spacing:.06em;color:rgba(200,186,160,.5);white-space:nowrap">Parc Leclerc</div>
+    </div>
+  </div>
+  <div style="position:absolute;inset:0;background:linear-gradient(180deg,#0b0a09 0%,#0b0a09 14%,rgba(11,10,9,.75) 20%,rgba(11,10,9,.15) 30%,transparent 46%)"></div>
+  <div style="position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 48%,transparent 32%,rgba(10,9,8,.7) 100%)"></div>
+  <div style="position:absolute;left:50%;top:68%;transform:translate(-50%,-50%);perspective:900px">
+    <div style="position:relative;width:140px;height:300px;transform:rotateX(66deg);transform-style:preserve-3d">
+      <div style="position:absolute;left:50%;bottom:34px;margin-left:-46px;width:92px;height:184px;transform-style:preserve-3d">
+        <div style="position:absolute;left:10px;right:10px;top:24px;bottom:10px;border-radius:50%;background:rgba(0,0,0,.5);filter:blur(13px)"></div>
+        <div style="position:absolute;inset:0;clip-path:polygon(50% 0%,100% 100%,50% 78%,0% 100%);background:#0b0a09;transform:translateZ(6px)"></div>
+        <div style="position:absolute;left:5px;right:5px;top:9px;bottom:5px;clip-path:polygon(50% 0%,100% 100%,50% 78%,0% 100%);background:#c2a878;transform:translateZ(16px)"></div>
+      </div>
+    </div>
+  </div>
+  <div style="position:absolute;left:56px;top:206px;width:520px;padding:26px 30px;border-radius:6px;background:rgba(20,18,16,.78);border:1px solid rgba(236,232,225,.1);backdrop-filter:blur(18px);display:flex;align-items:center;gap:26px">
+    <div style="width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-bottom:34px solid #c2a878"></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="font:300 48px/1 Jost,sans-serif;font-variant-numeric:tabular-nums">400 m</div>
+      <div style="font:400 22px/1.2 Jost,sans-serif;letter-spacing:.01em;color:rgba(236,232,225,.8)">Tourner à droite · Rue de la Chaussée</div>
+    </div>
+  </div>
+  <div style="position:absolute;left:56px;top:44px;display:flex;flex-direction:column;gap:8px">
+    <div style="font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42)">SAMEDI 22 AOÛT · SOIRÉE</div>
+    <div style="font:300 92px/.9 Jost,sans-serif;font-variant-numeric:tabular-nums">19:42</div>
+  </div>
+  <div style="position:absolute;right:56px;top:44px;display:flex;gap:56px;text-align:right">
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42);margin-bottom:12px">EXTÉRIEUR</div><div style="font:300 46px/1 Jost,sans-serif">25°</div></div>
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42);margin-bottom:12px">CAP</div><div style="font:300 46px/1 Jost,sans-serif">N 4°</div></div>
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42);margin-bottom:12px">POSITION</div><div style="font:400 15px/1.5 'IBM Plex Mono',monospace;color:rgba(236,232,225,.78)">48.0011° N<br>2.7068° E</div></div>
+  </div>
+  <div style="position:absolute;left:56px;bottom:158px;display:flex;align-items:flex-end;gap:18px">
+    <div style="font:300 132px/.8 Jost,sans-serif;font-variant-numeric:tabular-nums">0</div>
+    <div style="padding-bottom:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="font:500 14px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:rgba(236,232,225,.42)">KM/H</div>
+      <div style="display:flex;gap:8px;align-items:center"><span style="font:500 15px/1 Jost,sans-serif;letter-spacing:.08em;padding:5px 11px;border-radius:4px;background:#c2a878;color:#0b0a09">D</span><span style="font:500 15px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.3)">P R N</span></div>
+    </div>
+  </div>
+  <div style="position:absolute;right:56px;bottom:158px;width:430px;padding:22px 26px;border-radius:6px;background:rgba(20,18,16,.72);border:1px solid rgba(236,232,225,.1);backdrop-filter:blur(18px);display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:300 40px/1 Jost,sans-serif;font-variant-numeric:tabular-nums">19:54</span><span style="font:500 16px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.55)">12 MIN · 4,2 KM</span></div>
+    <div style="height:2px;background:rgba(236,232,225,.12)"><div style="width:28%;height:100%;background:#c2a878"></div></div>
+    <div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:rgba(236,232,225,.4)">TERMINER L’ITINÉRAIRE</div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(180deg,rgba(8,7,6,0) 0%,rgba(8,7,6,.72) 45%,rgba(8,7,6,.95) 100%);display:flex;align-items:flex-end;justify-content:center;gap:64px;padding-bottom:30px;box-sizing:border-box">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;background:#c2a878;display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:3px;background:#0b0a09"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:#ece8e1">ACCUEIL</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,232,225,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:50%;background:rgba(236,232,225,.8)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">TÉLÉPHONE</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,232,225,.16);display:flex;align-items:center;justify-content:center"><div style="width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:13px solid rgba(236,232,225,.8);margin-left:3px"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">MÉDIA</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,232,225,.16);display:flex;align-items:center;justify-content:center"><div style="width:13px;height:13px;background:rgba(236,232,225,.8);transform:rotate(45deg)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">CONDUITE</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,232,225,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:50%;border:2px solid rgba(236,232,225,.8);box-sizing:border-box"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">RÉGLAGES</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(236,232,225,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:3px;border-radius:2px;background:rgba(236,232,225,.8);box-shadow:0 5px 0 rgba(236,232,225,.8),0 -5px 0 rgba(236,232,225,.8)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">APPS</span>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+<p class="dv-next">Try next : « voiture encore plus simple, juste une flèche » · « ajoute un clavier à <a class="dv-oid" href="#5b">5b</a> » · « vue nord fixe au lieu du 3D »</p>
+</section>
+
+<section class="dv-turn" id="t4">
+<div class="dv-thd"><a class="dv-tid" href="#t4">4</a><span class="dv-tname">Evoque — thème chaud Range Rover, bronze et graphite, carte détaillée, dock repensé</span></div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="4a">
+<div class="dv-olabel"><a class="dv-oid" href="#4a">4a</a>Accueil — carte mockée (rues, bâti, parc, rivière), véhicule noir réduit</div>
+<div class="dv-card" style="width:1920px;height:720px;position:relative;background:#0b0a09;color:#ece8e1;overflow:hidden;font-family:Jost,sans-serif">
+  <div style="position:absolute;inset:0;background:#12110f"></div>
+  <div style="position:absolute;inset:0;perspective:800px;perspective-origin:50% 50%;overflow:hidden">
+    <div style="position:absolute;left:-100%;right:-100%;top:-220%;bottom:0;transform:rotateX(66deg);transform-origin:50% 100%;transform-style:preserve-3d;background:#12110f">
+      <div style="position:absolute;bottom:1180px;left:50%;margin-left:-2400px;width:1500px;height:520px;border-radius:220px 160px 260px 140px;background:#181910"></div>
+      <div style="position:absolute;bottom:260px;left:50%;margin-left:1500px;width:1300px;height:600px;border-radius:200px 260px 150px 220px;background:#181910"></div>
+
+      <div style="position:absolute;bottom:140px;left:0;right:0;height:96px;background:#3b3733"></div>
+      <div style="position:absolute;bottom:560px;left:0;right:0;height:74px;background:#33302c"></div>
+      <div style="position:absolute;bottom:1120px;left:0;right:0;height:52px;background:#2e2b28"></div>
+      <div style="position:absolute;bottom:1760px;left:0;right:0;height:36px;background:#2a2724"></div>
+
+      <div style="position:absolute;bottom:0;left:50%;margin-left:-430px;width:64px;height:2304px;background:#2e2b28"></div>
+      <div style="position:absolute;bottom:0;left:50%;margin-left:366px;width:64px;height:2304px;background:#2e2b28"></div>
+
+      <div style="position:absolute;bottom:0;left:50%;margin-left:-95px;width:190px;height:2304px;background:#3b3733"></div>
+      <div style="position:absolute;bottom:0;left:50%;margin-left:-52px;width:104px;height:2304px;background:linear-gradient(0deg,rgba(194,168,120,.9),rgba(194,168,120,.4));box-shadow:0 0 60px rgba(194,168,120,.3)"></div>
+
+      <div style="position:absolute;bottom:150px;left:50%;margin-left:-560px;width:380px;height:300px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:150px;left:50%;margin-left:190px;width:320px;height:300px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:580px;left:50%;margin-left:-530px;width:340px;height:460px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:580px;left:50%;margin-left:200px;width:300px;height:460px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:1140px;left:50%;margin-left:-500px;width:300px;height:540px;background:#1d1a17"></div>
+      <div style="position:absolute;bottom:1140px;left:50%;margin-left:210px;width:260px;height:540px;background:#1d1a17"></div>
+
+      <div style="position:absolute;bottom:1520px;left:50%;margin-left:-1180px;transform:rotateX(-66deg);transform-origin:bottom center;font:400 62px/1 Jost,sans-serif;letter-spacing:.06em;color:rgba(236,232,225,.6);white-space:nowrap">Rue de la Chaussée</div>
+      <div style="position:absolute;bottom:1240px;left:50%;margin-left:-1750px;transform:rotateX(-66deg);transform-origin:bottom center;font:400 68px/1 Jost,sans-serif;letter-spacing:.06em;color:rgba(200,186,160,.5);white-space:nowrap">Parc Leclerc</div>
+    </div>
+  </div>
+  <div style="position:absolute;inset:0;background:linear-gradient(180deg,#0b0a09 0%,#0b0a09 14%,rgba(11,10,9,.75) 20%,rgba(11,10,9,.15) 30%,transparent 46%)"></div>
+  <div style="position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 48%,transparent 32%,rgba(10,9,8,.7) 100%)"></div>
+
+  
+  
+  
+
+  <div style="position:absolute;left:50%;top:68%;transform:translate(-50%,-50%);perspective:900px">
+    <div style="position:relative;width:140px;height:300px;transform:rotateX(66deg);transform-style:preserve-3d">
+      <div style="position:absolute;left:50%;bottom:34px;margin-left:-46px;width:92px;height:184px;transform-style:preserve-3d">
+        <div style="position:absolute;left:10px;right:10px;top:24px;bottom:10px;border-radius:50%;background:rgba(0,0,0,.5);filter:blur(13px)"></div>
+        <div style="position:absolute;inset:0;clip-path:polygon(50% 0%,100% 100%,50% 78%,0% 100%);background:#0b0a09;transform:translateZ(6px)"></div>
+        <div style="position:absolute;left:5px;right:5px;top:9px;bottom:5px;clip-path:polygon(50% 0%,100% 100%,50% 78%,0% 100%);background:#c2a878;transform:translateZ(16px)"></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(rgba(8,7,6,0) 0%,#080706 76%)"></div>
+
+  <div style="position:absolute;left:56px;top:44px;display:flex;flex-direction:column;gap:8px">
+    <div style="font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42)">SAMEDI 22 AOÛT · SOIRÉE</div>
+    <div style="font:300 92px/.9 Jost,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums">19:42</div>
+  </div>
+  <div style="position:absolute;right:56px;top:44px;display:flex;gap:56px;text-align:right">
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42);margin-bottom:12px">EXTÉRIEUR</div><div style="font:300 46px/1 Jost,sans-serif">25°</div></div>
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42);margin-bottom:12px">CAP</div><div style="font:300 46px/1 Jost,sans-serif">N 4°</div></div>
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42);margin-bottom:12px">POSITION</div><div style="font:400 15px/1.5 'IBM Plex Mono',monospace;color:rgba(236,232,225,.78)">48.0011° N<br>2.7068° E</div></div>
+  </div>
+
+  <div style="position:absolute;left:56px;bottom:158px;display:flex;align-items:flex-end;gap:18px">
+    <div style="font:300 132px/.8 Jost,sans-serif;font-variant-numeric:tabular-nums">0</div>
+    <div style="padding-bottom:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="font:500 14px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:rgba(236,232,225,.42)">KM/H</div>
+      <div style="display:flex;gap:8px;align-items:center"><span style="font:500 15px/1 Jost,sans-serif;letter-spacing:.08em;padding:5px 11px;border-radius:4px;background:#c2a878;color:#0b0a09">D</span><span style="font:500 15px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.3)">P R N</span></div>
+    </div>
+  </div>
+  <div style="position:absolute;right:56px;bottom:158px;width:430px;padding:22px 26px;border-radius:6px;background:rgba(20,18,16,.72);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(18px);display:flex;flex-direction:column;gap:12px">
+    <div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42)">PROCHAINE ÉTAPE</div>
+    <div style="font:400 30px/1.1 Jost,sans-serif;letter-spacing:.01em">Rue de la Chaussée</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:500 16px/1 'IBM Plex Mono',monospace;color:#c2a878">400 m</span><span style="font:500 16px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.55)">12 min · 19:54</span></div>
+  </div>
+
+  <div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(180deg,rgba(8,7,6,0) 0%,rgba(8,7,6,.72) 45%,rgba(8,7,6,.95) 100%);display:flex;align-items:flex-end;justify-content:center;gap:64px;padding-bottom:30px;box-sizing:border-box">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;position:relative">
+      <div style="width:46px;height:46px;border-radius:50%;background:#c2a878;display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:3px;background:#0b0a09"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:#ece8e1">ACCUEIL</span>
+      
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:50%;background:rgba(236,232,225,.8)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">TÉLÉPHONE</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:13px solid rgba(236,232,225,.8);margin-left:3px"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">MÉDIA</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:13px;height:13px;background:rgba(236,232,225,.8);transform:rotate(45deg)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">CONDUITE</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:50%;border:2px solid rgba(236,232,225,.8);box-sizing:border-box"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">RÉGLAGES</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:3px;border-radius:2px;background:rgba(236,232,225,.8);box-shadow:0 5px 0 rgba(236,232,225,.8),0 -5px 0 rgba(236,232,225,.8)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">APPS</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="dv-opt" id="4b">
+<div class="dv-olabel"><a class="dv-oid" href="#4b">4b</a>Carte non téléchargée — placeholder hors ligne</div>
+<div class="dv-card" style="width:1920px;height:720px;position:relative;background:#0b0a09;color:#ece8e1;overflow:hidden;font-family:Jost,sans-serif">
+  <div style="position:absolute;inset:0;background:#121110"></div>
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px)"></div>
+  <div style="position:absolute;inset:0;background:url(evoque-side.png) center 46% / 2100px auto no-repeat;mix-blend-mode:screen;opacity:.14;-webkit-mask-image:radial-gradient(82% 74% at 50% 46%,#000 30%,transparent 84%);mask-image:radial-gradient(82% 74% at 50% 46%,#000 30%,transparent 84%)"></div>
+  <div style="position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:640px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center">
+    <div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(236,232,225,.4)">CARTE INDISPONIBLE · HORS LIGNE</div>
+    <div style="font:400 34px/1.15 Jost,sans-serif;letter-spacing:.01em">Zone Île-de-France non téléchargée</div>
+    <div style="font:400 15px/1.5 'IBM Plex Mono',monospace;color:rgba(236,232,225,.5)">Dernière position connue · 48.0011° N / 2.7068° E</div>
+    <div style="display:flex;gap:12px;margin-top:8px">
+      <div style="font:500 16px/1 Jost,sans-serif;letter-spacing:.03em;padding:18px 28px;border-radius:6px;background:#c2a878;color:#0b0a09">Télécharger la zone · 184 Mo</div>
+      <div style="font:400 16px/1 Jost,sans-serif;letter-spacing:.03em;padding:18px 28px;border-radius:6px;border:1px solid rgba(255,255,255,.16);color:rgba(236,232,225,.75)">Continuer sans carte</div>
+    </div>
+  </div>
+  <div style="position:absolute;left:56px;top:44px;display:flex;flex-direction:column;gap:8px">
+    <div style="font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42)">SAMEDI 22 AOÛT · SOIRÉE</div>
+    <div style="font:300 92px/.9 Jost,sans-serif;font-variant-numeric:tabular-nums">19:42</div>
+  </div>
+  <div style="position:absolute;right:56px;top:44px;display:flex;gap:56px;text-align:right">
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42);margin-bottom:12px">EXTÉRIEUR</div><div style="font:300 46px/1 Jost,sans-serif">25°</div></div>
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42);margin-bottom:12px">CAP</div><div style="font:300 46px/1 Jost,sans-serif">N 4°</div></div>
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42);margin-bottom:12px">POSITION</div><div style="font:400 15px/1.5 'IBM Plex Mono',monospace;color:rgba(236,232,225,.78)">48.0011° N<br>2.7068° E</div></div>
+  </div>
+  <div style="position:absolute;left:56px;bottom:158px;display:flex;align-items:flex-end;gap:18px">
+    <div style="font:300 132px/.8 Jost,sans-serif;font-variant-numeric:tabular-nums">0</div>
+    <div style="padding-bottom:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="font:500 14px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:rgba(236,232,225,.42)">KM/H</div>
+      <div style="display:flex;gap:8px;align-items:center"><span style="font:500 15px/1 Jost,sans-serif;letter-spacing:.08em;padding:5px 11px;border-radius:4px;background:#c2a878;color:#0b0a09">D</span><span style="font:500 15px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.3)">P R N</span></div>
+    </div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(180deg,rgba(8,7,6,0) 0%,rgba(8,7,6,.72) 45%,rgba(8,7,6,.95) 100%);display:flex;align-items:flex-end;justify-content:center;gap:64px;padding-bottom:30px;box-sizing:border-box">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;position:relative">
+      <div style="width:46px;height:46px;border-radius:50%;background:#c2a878;display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:3px;background:#0b0a09"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:#ece8e1">ACCUEIL</span>
+      
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:50%;background:rgba(236,232,225,.8)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">TÉLÉPHONE</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:13px solid rgba(236,232,225,.8);margin-left:3px"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">MÉDIA</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:13px;height:13px;background:rgba(236,232,225,.8);transform:rotate(45deg)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">CONDUITE</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:50%;border:2px solid rgba(236,232,225,.8);box-sizing:border-box"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">RÉGLAGES</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:3px;border-radius:2px;background:rgba(236,232,225,.8);box-shadow:0 5px 0 rgba(236,232,225,.8),0 -5px 0 rgba(236,232,225,.8)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">APPS</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="dv-opt" id="4c">
+<div class="dv-olabel"><a class="dv-oid" href="#4c">4c</a>Téléchargement de la zone en cours</div>
+<div class="dv-card" style="width:1920px;height:720px;position:relative;background:#0b0a09;color:#ece8e1;overflow:hidden;font-family:Jost,sans-serif">
+  <div style="position:absolute;inset:0;background:#121110"></div>
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px)"></div>
+  <div style="position:absolute;inset:0;background:url(evoque-side.png) center 46% / 2100px auto no-repeat;mix-blend-mode:screen;opacity:.14;-webkit-mask-image:radial-gradient(82% 74% at 50% 46%,#000 30%,transparent 84%);mask-image:radial-gradient(82% 74% at 50% 46%,#000 30%,transparent 84%)"></div>
+  <div style="position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:640px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center">
+    <div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.24em;color:rgba(236,232,225,.4)">TÉLÉCHARGEMENT EN COURS</div>
+    <div style="font:400 34px/1.15 Jost,sans-serif;letter-spacing:.01em">Zone Île-de-France</div>
+    <div style="width:100%;margin-top:8px;display:flex;flex-direction:column;gap:12px">
+      <div style="height:4px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden"><div style="width:34%;height:100%;border-radius:2px;background:#c2a878"></div></div>
+      <div style="display:flex;justify-content:space-between;font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.5)"><span>62 / 184 MO</span><span>WI-FI · 3 MIN RESTANTES</span></div>
+    </div>
+  </div>
+  <div style="position:absolute;left:56px;top:44px;display:flex;flex-direction:column;gap:8px">
+    <div style="font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42)">SAMEDI 22 AOÛT · SOIRÉE</div>
+    <div style="font:300 92px/.9 Jost,sans-serif;font-variant-numeric:tabular-nums">19:42</div>
+  </div>
+  <div style="position:absolute;right:56px;top:44px;display:flex;gap:56px;text-align:right">
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42);margin-bottom:12px">EXTÉRIEUR</div><div style="font:300 46px/1 Jost,sans-serif">25°</div></div>
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42);margin-bottom:12px">CAP</div><div style="font:300 46px/1 Jost,sans-serif">N 4°</div></div>
+    <div><div style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.22em;color:rgba(236,232,225,.42);margin-bottom:12px">POSITION</div><div style="font:400 15px/1.5 'IBM Plex Mono',monospace;color:rgba(236,232,225,.78)">48.0011° N<br>2.7068° E</div></div>
+  </div>
+  <div style="position:absolute;left:56px;bottom:158px;display:flex;align-items:flex-end;gap:18px">
+    <div style="font:300 132px/.8 Jost,sans-serif;font-variant-numeric:tabular-nums">0</div>
+    <div style="padding-bottom:14px;display:flex;flex-direction:column;gap:10px">
+      <div style="font:500 14px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:rgba(236,232,225,.42)">KM/H</div>
+      <div style="display:flex;gap:8px;align-items:center"><span style="font:500 15px/1 Jost,sans-serif;letter-spacing:.08em;padding:5px 11px;border-radius:4px;background:#c2a878;color:#0b0a09">D</span><span style="font:500 15px/1 'IBM Plex Mono',monospace;color:rgba(236,232,225,.3)">P R N</span></div>
+    </div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(180deg,rgba(8,7,6,0) 0%,rgba(8,7,6,.72) 45%,rgba(8,7,6,.95) 100%);display:flex;align-items:flex-end;justify-content:center;gap:64px;padding-bottom:30px;box-sizing:border-box">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;position:relative">
+      <div style="width:46px;height:46px;border-radius:50%;background:#c2a878;display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:3px;background:#0b0a09"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:#ece8e1">ACCUEIL</span>
+      
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:50%;background:rgba(236,232,225,.8)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">TÉLÉPHONE</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:13px solid rgba(236,232,225,.8);margin-left:3px"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">MÉDIA</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:13px;height:13px;background:rgba(236,232,225,.8);transform:rotate(45deg)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">CONDUITE</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:50%;border:2px solid rgba(236,232,225,.8);box-sizing:border-box"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">RÉGLAGES</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:3px;border-radius:2px;background:rgba(236,232,225,.8);box-shadow:0 5px 0 rgba(236,232,225,.8),0 -5px 0 rgba(236,232,225,.8)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">APPS</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="dv-opt" id="4d">
+<div class="dv-olabel"><a class="dv-oid" href="#4d">4d</a>Tiroir d'applications</div>
+<div class="dv-card" style="width:1920px;height:720px;position:relative;background:#0a0908;color:#ece8e1;overflow:hidden;font-family:Jost,sans-serif">
+  <div style="position:absolute;inset:0;padding:44px 56px 156px;box-sizing:border-box;display:flex;flex-direction:column;gap:26px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between">
+      <div style="font:400 34px/1 Jost,sans-serif;letter-spacing:.02em">Applications</div>
+      <div style="font:500 13px/1 'IBM Plex Mono',monospace;letter-spacing:.2em;color:rgba(236,232,225,.4)">19:42 · 25° · ACCUEIL POUR FERMER</div>
+    </div>
+    <div style="flex:1;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(2,1fr);gap:16px">
+      <div style="border-radius:6px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:32px;height:32px;border-radius:50%;background:#c2a878"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(236,232,225,.7)">TÉLÉPHONE</span></div>
+      <div style="border-radius:6px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:32px;height:32px;border-radius:6px;background:rgba(236,232,225,.75)"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(236,232,225,.7)">MÉDIA</span></div>
+      <div style="border-radius:6px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:30px;height:30px;border-radius:4px;background:rgba(236,232,225,.75);transform:rotate(45deg)"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(236,232,225,.7)">CONDUITE</span></div>
+      <div style="border-radius:6px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:32px;height:32px;border-radius:50%;border:3px solid rgba(236,232,225,.75);box-sizing:border-box"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(236,232,225,.7)">RÉGLAGES</span></div>
+      <div style="border-radius:6px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:32px;height:24px;border-radius:4px;background:rgba(236,232,225,.75)"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(236,232,225,.7)">FICHIERS</span></div>
+      <div style="border-radius:6px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:32px;height:32px;border-radius:50%;background:rgba(236,232,225,.18);border:3px solid rgba(236,232,225,.75);box-sizing:border-box"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(236,232,225,.7)">WEB</span></div>
+      <div style="border-radius:6px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:28px solid rgba(236,232,225,.75)"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(236,232,225,.7)">NAVIGATION</span></div>
+      <div style="border-radius:6px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:32px;height:32px;border-radius:6px;background:rgba(236,232,225,.4)"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(236,232,225,.55)">RADIO</span></div>
+      <div style="border-radius:6px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:32px;height:32px;border-radius:50%;background:rgba(236,232,225,.4)"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(236,232,225,.55)">CAMÉRA</span></div>
+      <div style="border-radius:6px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:30px;height:30px;border-radius:6px;background:rgba(236,232,225,.4);transform:rotate(45deg)"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(236,232,225,.55)">OBD</span></div>
+      <div style="border-radius:6px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:32px;height:18px;border-radius:4px;background:rgba(236,232,225,.4)"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(236,232,225,.55)">CLIM</span></div>
+      <div style="border-radius:6px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:32px;height:32px;border-radius:50%;border:3px solid rgba(236,232,225,.4);box-sizing:border-box"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(236,232,225,.55)">BOUSSOLE</span></div>
+      <div style="border-radius:6px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="width:32px;height:32px;border-radius:6px;border:3px solid rgba(236,232,225,.4);box-sizing:border-box"></div><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(236,232,225,.55)">TRAJETS</span></div>
+      <div style="border-radius:6px;background:rgba(255,255,255,.02);border:1px dashed rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center"><span style="font:500 12px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;color:rgba(236,232,225,.3)">+ AJOUTER</span></div>
+    </div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(180deg,rgba(8,7,6,0) 0%,rgba(8,7,6,.72) 45%,rgba(8,7,6,.95) 100%);display:flex;align-items:flex-end;justify-content:center;gap:64px;padding-bottom:30px;box-sizing:border-box">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:3px;background:rgba(236,232,225,.8)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">ACCUEIL</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:50%;background:rgba(236,232,225,.8)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">TÉLÉPHONE</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:13px solid rgba(236,232,225,.8);margin-left:3px"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">MÉDIA</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:13px;height:13px;background:rgba(236,232,225,.8);transform:rotate(45deg)"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">CONDUITE</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+      <div style="width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center"><div style="width:14px;height:14px;border-radius:50%;border:2px solid rgba(236,232,225,.8);box-sizing:border-box"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:rgba(236,232,225,.6)">RÉGLAGES</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;position:relative">
+      <div style="width:46px;height:46px;border-radius:50%;background:#c2a878;display:flex;align-items:center;justify-content:center"><div style="width:14px;height:3px;border-radius:2px;background:#0b0a09;box-shadow:0 5px 0 #0b0a09,0 -5px 0 #0b0a09"></div></div>
+      <span style="font:500 10px/1 'IBM Plex Mono',monospace;letter-spacing:.18em;color:#ece8e1">APPS</span>
+      
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+<p class="dv-next">Try next : « accent encore plus neutre, gris clair » · « ajoute des rues et un rond-point sur la carte » · « écran média »</p>
+</section>
+
+</x-dc>
+</body>
+</html>
